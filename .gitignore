@@ -1,0 +1,14 @@
+# 打包工具二进制（从 https://developer.fnnas.com/docs/cli/fnpack 下载）
+fnpack.exe
+fnpack-*
+
+# 构建产物
+postgres/postgres.fpk
+dist/
+
+# 临时文件
+.docs-tmp/
+.verify/
+*.tmp
+.DS_Store
+Thumbs.db

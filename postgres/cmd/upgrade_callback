@@ -1,0 +1,39 @@
+#!/bin/bash
+
+### 升级后执行：从 1.0.x（无 pgAdmin）升级时，为 pgAdmin 补齐配置并生成随机密码。
+
+set -u
+
+ENV_FILE="${TRIM_PKGETC}/database.env"
+
+if [ ! -f "$ENV_FILE" ]; then
+    exit 0
+fi
+
+if ! grep -q '^PGADMIN_DEFAULT_EMAIL=' "$ENV_FILE"; then
+    PGADMIN_PASSWORD="postgres_$(head -c 64 /dev/urandom | tr -dc 'a-zA-Z0-9' | head -c 16)"
+
+    {
+        printf 'PGADMIN_DEFAULT_EMAIL=%s\n' "admin@fnos.local"
+        printf 'PGADMIN_DEFAULT_PASSWORD=%s\n' "$PGADMIN_PASSWORD"
+    } >> "$ENV_FILE"
+
+    chmod 600 "$ENV_FILE"
+
+    # 追加到共享文件夹中的密码记录文件
+    SHARE_DIR="$(echo "${TRIM_DATA_SHARE_PATHS:-}" | cut -d: -f1)"
+    if [ -z "$SHARE_DIR" ]; then
+        SHARE_DIR="$TRIM_PKGVAR"
+    fi
+    mkdir -p "$SHARE_DIR"
+
+    {
+        echo ""
+        echo "—— 升级新增 pgAdmin 管理面板 ——"
+        echo "pgAdmin 面板: http://<飞牛IP>:5050"
+        echo "pgAdmin 邮箱: admin@fnos.local"
+        echo "pgAdmin 密码: $PGADMIN_PASSWORD"
+    } >> "$SHARE_DIR/初始密码.txt"
+fi
+
+exit 0

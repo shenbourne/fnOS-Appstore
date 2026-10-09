@@ -1,0 +1,54 @@
+#!/bin/bash
+
+### 应用设置中修改密码后执行：
+### - 数据库超级用户密码：容器内本地连接（trust）执行 ALTER USER，立即生效
+### - pgAdmin 登录密码：容器内执行 setup.py update-user
+### 两项均留空表示不修改。
+
+set -u
+
+ENV_FILE="${TRIM_PKGETC}/database.env"
+
+if [ ! -f "$ENV_FILE" ]; then
+    echo "配置文件不存在，无法修改密码。请尝试修复或重装应用。" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+fi
+
+DB_USER=$(grep '^POSTGRES_USER=' "$ENV_FILE" | cut -d= -f2-)
+DB_NAME=$(grep '^POSTGRES_DB=' "$ENV_FILE" | cut -d= -f2-)
+DB_PASSWORD=$(grep '^POSTGRES_PASSWORD=' "$ENV_FILE" | cut -d= -f2-)
+PGADMIN_EMAIL=$(grep '^PGADMIN_DEFAULT_EMAIL=' "$ENV_FILE" | cut -d= -f2-)
+PGADMIN_PASSWORD=$(grep '^PGADMIN_DEFAULT_PASSWORD=' "$ENV_FILE" | cut -d= -f2-)
+
+# ---- 数据库超级用户密码 ----
+if [ -n "${wizard_db_password:-}" ]; then
+    if ! docker exec postgres psql -U "$DB_USER" -d "$DB_NAME" \
+            -c "ALTER USER \"$DB_USER\" WITH PASSWORD '$wizard_db_password'" > /dev/null 2>&1; then
+        echo "数据库密码修改失败：请确认应用正在运行后重试。" > "$TRIM_TEMP_LOGFILE"
+        exit 1
+    fi
+    DB_PASSWORD="$wizard_db_password"
+fi
+
+# ---- pgAdmin 登录密码 ----
+if [ -n "${wizard_pgadmin_password:-}" ]; then
+    if ! docker exec postgres-pgadmin /venv/bin/python /pgadmin4/setup.py \
+            update-user "$PGADMIN_EMAIL" --password "$wizard_pgadmin_password" > /dev/null 2>&1; then
+        echo "pgAdmin 密码修改失败：请确认应用正在运行后重试。" > "$TRIM_TEMP_LOGFILE"
+        exit 1
+    fi
+    PGADMIN_PASSWORD="$wizard_pgadmin_password"
+fi
+
+# ---- 回写 database.env，保持文件与实际密码一致 ----
+{
+    printf 'POSTGRES_USER=%s\n' "$DB_USER"
+    printf 'POSTGRES_PASSWORD=%s\n' "$DB_PASSWORD"
+    printf 'POSTGRES_DB=%s\n' "$DB_NAME"
+    printf 'PGADMIN_DEFAULT_EMAIL=%s\n' "$PGADMIN_EMAIL"
+    printf 'PGADMIN_DEFAULT_PASSWORD=%s\n' "$PGADMIN_PASSWORD"
+} > "$ENV_FILE"
+
+chmod 600 "$ENV_FILE"
+
+exit 0

@@ -1,0 +1,33 @@
+[
+  {
+    "stepTitle": "修改密码",
+    "items": [
+      {
+        "type": "password",
+        "field": "wizard_db_password",
+        "label": "数据库超级用户新密码",
+        "rules": [
+          {
+            "pattern": "^[A-Za-z0-9_!@#%+=?*-]{6,64}$",
+            "message": "6-64 位，仅限字母、数字及 _!@#%+=?*- 符号"
+          }
+        ]
+      },
+      {
+        "type": "password",
+        "field": "wizard_pgadmin_password",
+        "label": "pgAdmin 登录新密码",
+        "rules": [
+          {
+            "pattern": "^[A-Za-z0-9_!@#%+=?*-]{6,64}$",
+            "message": "6-64 位，仅限字母、数字及 _!@#%+=?*- 符号"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "两项均留空表示不修改。修改数据库密码后，pgAdmin 中已保存的数据库连接密码将失效，请在 pgAdmin 中重新输入新密码连接。修改立即生效，无需重启。"
+      }
+    ]
+  }
+]

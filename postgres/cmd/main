@@ -1,0 +1,27 @@
+#!/bin/bash
+
+check_running() {
+  docker inspect "$1" 2>/dev/null | grep -q '"Status": "running"'
+}
+
+case "$1" in
+  start)
+    # Docker 应用的启动由飞牛应用中心根据 docker-project 资源处理
+    exit 0
+    ;;
+  stop)
+    # Docker 应用的停止由飞牛应用中心处理
+    exit 0
+    ;;
+  status)
+    # 数据库与 pgAdmin 两个容器都在运行才算应用运行中
+    if check_running "postgres" && check_running "postgres-pgadmin"; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  *)
+    echo "Unknown command: $1" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+    ;;
+esac

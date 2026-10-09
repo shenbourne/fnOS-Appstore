@@ -1,0 +1,95 @@
+# PostgreSQL + pgAdmin 飞牛 fnOS 应用包
+
+基于官方 `postgres:17-alpine` 与 `dpage/pgadmin4` 镜像的 fnOS `.fpk` 应用包，一个包同时包含数据库和可视化管理面板。
+
+## 产物
+
+- `postgres/postgres.fpk` — 可直接在飞牛应用中心「手动安装」上传安装
+
+## 安装方式
+
+1. 将 `postgres.fpk` 上传到飞牛 NAS 任意目录
+2. 打开「应用中心」→ 右上角「手动安装」
+3. 按安装向导填写：
+   - 数据库超级用户名称（默认 postgres）、密码、初始数据库（**密码留空则自动生成 `postgres_` 开头的随机密码**）
+   - pgAdmin 登录邮箱（默认 admin@fnos.local）与密码
+4. 安装完成后两个容器自动启动（pgAdmin 等数据库健康检查通过后启动）
+
+## 初始密码与配置修改
+
+- 安装完成后，所有账号信息（含自动生成的随机密码）保存在**文件管理器 → 共享文件夹「postgres」→ `初始密码.txt`** 中，查看后可删除
+- 在应用中心的应用「设置」中可随时修改：数据库超级用户密码、pgAdmin 登录密码（留空表示不修改，立即生效无需重启）
+- 修改数据库密码后，需在 pgAdmin 中重新输入新密码连接
+
+## 使用
+
+| 服务 | 地址 | 说明 |
+| --- | --- | --- |
+| PostgreSQL | `飞牛IP:5432` | 连接时使用向导设置的用户/密码 |
+| pgAdmin 面板 | `http://飞牛IP:5050` | 用向导设置的邮箱/密码登录；数据库已预配置（servers.json），首次连接输入数据库密码即可 |
+
+桌面上会出现「pgAdmin 管理面板」图标（仅管理员可见），点击在系统窗口内打开。
+
+## 包设计说明
+
+| 项目 | 说明 |
+| --- | --- |
+| 镜像 | `postgres:17-alpine` + `dpage/pgadmin4:latest`（均官方多架构镜像，x86 / ARM 均可） |
+| 端口 | 数据库 5432；pgAdmin 5050 → 容器 80 |
+| 数据 | 数据库：`${TRIM_PKGVAR}/data`；pgAdmin：`${TRIM_PKGVAR}/pgadmin`。升级、卸载均保留 |
+| 凭证 | 安装向导收集后由 `cmd/install_callback` 写入 `${TRIM_PKGETC}/database.env`（权限 600），compose 通过 `env_file` 读取；数据库密码留空自动生成 `postgres_` 随机密码 |
+| 密码记录 | 账号信息写入 data-share 共享文件夹（文件管理器可见）的 `初始密码.txt`（权限 600） |
+| 配置修改 | `wizard/config` + `cmd/config_callback`：容器内 `ALTER USER` / `setup.py update-user` 改密码，立即生效 |
+| 预配置 | `install_callback` 生成 `pgadmin-servers.json`，pgAdmin 内自动注册数据库服务器（走 compose 内部网络，主机名 `postgres`） |
+| 状态检查 | `cmd/main` 同时检查 `postgres` 与 `postgres-pgadmin` 两个容器 |
+| 入口 | 桌面入口仅管理员可见（`allUsers=false` + `readonly`） |
+
+## 目录结构
+
+```
+postgres/
+├── manifest                      # 应用元数据（含桌面入口声明）
+├── ICON.PNG / ICON_256.PNG       # 应用包图标（大象）
+├── config/
+│   ├── privilege                 # 运行身份（package 用户）
+│   └── resource                  # docker-project 资源声明
+├── app/
+│   ├── docker/
+│   │   └── docker-compose.yaml   # postgres + pgadmin4 双服务编排
+│   └── ui/
+│       ├── config                # 桌面入口（pgAdmin 面板）
+│       └── images/               # 入口图标
+├── cmd/
+│   ├── main                      # status 状态检查（双容器）
+│   ├── install_callback          # 向导值 → database.env + pgadmin-servers.json + 初始密码.txt
+│   ├── config_callback           # 修改数据库/pgAdmin 密码（立即生效）
+│   └── upgrade_callback          # 旧版升级时补齐 pgAdmin 配置
+└── wizard/
+    ├── install                   # 安装向导（数据库 + pgAdmin 账号，密码可留空自动生成）
+    └── config                    # 配置向导（修改密码，留空不修改）
+```
+
+## 重新打包
+
+修改 `postgres/` 内文件后，在仓库根目录执行：
+
+```bash
+scripts/pack.sh           # 按 manifest 当前版本打包
+scripts/pack.sh 1.2.1     # 先更新版本号再打包（X.Y.Z 格式）
+```
+
+产物输出到 `dist/postgres-<版本>.fpk`。`fnpack.exe` 放在仓库根目录即可（不入库）。
+
+## 版本发布流程
+
+1. 修改 `postgres/` 内对应文件（compose、向导、脚本等）
+2. `scripts/pack.sh X.Y.Z` 打包（自动更新 manifest 版本）
+3. `git add -A && git commit -m "release: X.Y.Z" && git tag vX.Y.Z`
+4. 将 `dist/postgres-X.Y.Z.fpk` 上传到飞牛 NAS 手动安装（或 attach 到 GitHub Release）
+
+## 升级注意事项
+
+- 升级 fpk 不会丢失数据库数据（数据在 `TRIM_PKGVAR`，卸载默认也保留）
+- 修改 `manifest` 的 `version`（X.Y.Z 格式）即可作为新版本升级包
+- 1.0.0 → 1.1.0 变更：新增 pgAdmin 4 管理面板与桌面入口
+- 1.1.0 → 1.2.0 变更：新增配置向导（随时修改数据库 / pgAdmin 密码）；数据库超级用户密码支持留空自动生成 `postgres_` 开头随机密码；初始账号信息保存到共享文件夹；从 1.0.x 升级自动补齐 pgAdmin 配置

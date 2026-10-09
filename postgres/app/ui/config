@@ -1,0 +1,16 @@
+{
+  ".url": {
+    "postgres.main": {
+      "title": "pgAdmin 管理面板",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "http",
+      "port": "5050",
+      "url": "/",
+      "allUsers": false,
+      "control": {
+        "accessPerm": "readonly"
+      }
+    }
+  }
+}
