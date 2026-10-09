@@ -1,0 +1,9 @@
+# fpk 包内的脚本与配置在飞牛 Linux 上执行/解析，必须保持 LF 行尾，
+# 防止 Windows 下 core.autocrlf 把它们转成 CRLF 导致 bash 脚本报错。
+postgres/manifest      text eol=lf
+postgres/cmd/*         text eol=lf
+postgres/wizard/*      text eol=lf
+postgres/config/*      text eol=lf
+postgres/app/docker/*  text eol=lf
+postgres/app/ui/config text eol=lf
+*.sh                   text eol=lf
