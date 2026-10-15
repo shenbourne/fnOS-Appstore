@@ -1,5 +1,5 @@
 appname=postgres
-version=1.2.0
+version=1.2.1
 display_name=PostgreSQL
 desc=PostgreSQL 关系数据库服务，内置 pgAdmin 4 可视化管理面板（基于官方 postgres:17-alpine 与 dpage/pgadmin4 镜像，支持 x86 与 ARM）。数据库端口 5432，管理面板 http://飞牛IP:5050。数据库超级用户密码可留空自动生成随机密码，数据持久化保存，升级不丢失。
 source=thirdparty
@@ -11,4 +11,4 @@ checkport=false
 ctl_stop=true
 desktop_uidir=ui
 desktop_applaunchname=postgres.main
-changelog=新增应用配置向导，可随时修改数据库与 pgAdmin 密码；数据库超级用户密码支持留空自动生成 postgres_ 开头的随机密码；初始账号信息保存到共享文件夹。
+changelog=修复安装失败问题：配置文件改为在 install_init 阶段（容器启动前）生成，避免 compose 启动时 env file 不存在；增加启动前配置自检兜底。

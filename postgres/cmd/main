@@ -6,7 +6,12 @@ check_running() {
 
 case "$1" in
   start)
-    # Docker 应用的启动由飞牛应用中心根据 docker-project 资源处理
+    # Docker 应用的启动由飞牛应用中心根据 docker-project 资源处理。
+    # 启动前兜底确认配置文件存在（compose env_file 依赖）。
+    bash "${TRIM_APPDEST}/docker/ensure-config.sh" || {
+      echo "应用配置初始化失败，请查看日志后重试。" > "$TRIM_TEMP_LOGFILE"
+      exit 1
+    }
     exit 0
     ;;
   stop)

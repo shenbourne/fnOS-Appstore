@@ -1,86 +1,10 @@
 #!/bin/bash
 
-### 安装后执行：把向导值写入 database.env，生成 pgAdmin 预配置，
-### 并在共享文件夹中生成初始密码记录文件。
+### 安装后执行：配置文件实际在 install_init 阶段已生成。
+### 这里调用幂等的 ensure-config.sh 作为兜底（正常情况直接退出）。
 
 set -u
 
-ENV_FILE="${TRIM_PKGETC}/database.env"
-SERVERS_FILE="${TRIM_PKGETC}/pgadmin-servers.json"
+bash "${TRIM_APPDEST}/docker/ensure-config.sh"
 
-# ---- 校验向导值 ----
-if [ -z "${wizard_db_user:-}" ] || [ -z "${wizard_db_name:-}" ]; then
-    echo "数据库配置不完整：超级用户、初始数据库均不能为空。" > "$TRIM_TEMP_LOGFILE"
-    exit 1
-fi
-
-if [ -z "${wizard_pgadmin_email:-}" ] || [ -z "${wizard_pgadmin_password:-}" ]; then
-    echo "pgAdmin 配置不完整：登录邮箱和密码均不能为空。" > "$TRIM_TEMP_LOGFILE"
-    exit 1
-fi
-
-# ---- 数据库密码：留空则自动生成 postgres_ 开头的随机密码 ----
-DB_PASSWORD="${wizard_db_password:-}"
-PASSWORD_GENERATED=0
-if [ -z "$DB_PASSWORD" ]; then
-    DB_PASSWORD="postgres_$(head -c 64 /dev/urandom | tr -dc 'a-zA-Z0-9' | head -c 16)"
-    PASSWORD_GENERATED=1
-fi
-
-# ---- 写入 database.env ----
-{
-    printf 'POSTGRES_USER=%s\n' "$wizard_db_user"
-    printf 'POSTGRES_PASSWORD=%s\n' "$DB_PASSWORD"
-    printf 'POSTGRES_DB=%s\n' "$wizard_db_name"
-    printf 'PGADMIN_DEFAULT_EMAIL=%s\n' "$wizard_pgadmin_email"
-    printf 'PGADMIN_DEFAULT_PASSWORD=%s\n' "$wizard_pgadmin_password"
-} > "$ENV_FILE"
-
-chmod 600 "$ENV_FILE"
-
-# ---- 预注册 pgAdmin 服务器（compose 内部网络，主机名 postgres） ----
-cat > "$SERVERS_FILE" <<EOF
-{
-  "Servers": {
-    "1": {
-      "Name": "PostgreSQL (fnOS)",
-      "Group": "Servers",
-      "Host": "postgres",
-      "Port": 5432,
-      "MaintenanceDB": "${wizard_db_name}",
-      "Username": "${wizard_db_user}",
-      "SSLMode": "prefer"
-    }
-  }
-}
-EOF
-
-chmod 644 "$SERVERS_FILE"
-
-# ---- 初始密码记录文件（写入文件管理器可见的共享文件夹） ----
-SHARE_DIR="$(echo "${TRIM_DATA_SHARE_PATHS:-}" | cut -d: -f1)"
-if [ -z "$SHARE_DIR" ]; then
-    SHARE_DIR="$TRIM_PKGVAR"
-fi
-mkdir -p "$SHARE_DIR"
-
-PASSWORD_FILE="$SHARE_DIR/初始密码.txt"
-{
-    echo "PostgreSQL 应用初始账号信息"
-    echo "请妥善保管本文件，确认无误后可自行删除。"
-    echo ""
-    echo "数据库连接地址: <飞牛IP>:5432"
-    echo "数据库超级用户: $wizard_db_user"
-    echo "数据库密码: $DB_PASSWORD"
-    if [ "$PASSWORD_GENERATED" = "1" ]; then
-        echo "(密码为自动生成的随机密码)"
-    fi
-    echo ""
-    echo "pgAdmin 面板: http://<飞牛IP>:5050"
-    echo "pgAdmin 邮箱: $wizard_pgadmin_email"
-    echo "pgAdmin 密码: $wizard_pgadmin_password"
-} > "$PASSWORD_FILE"
-
-chmod 600 "$PASSWORD_FILE"
-
-exit 0
+exit $?
