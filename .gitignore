@@ -6,6 +6,10 @@ fnpack-*
 postgres/postgres.fpk
 dist/
 
+# 打包时生成的随机构建期凭证（每次构建重新生成，不入库）
+postgres/app/docker/database.env
+postgres/app/docker/初始密码.txt
+
 # 临时文件
 .docs-tmp/
 .verify/

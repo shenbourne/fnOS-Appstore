@@ -1,5 +1,23 @@
 #!/bin/bash
 
-### This script is called before the user upgrades the application.
+### 升级前执行：备份现有配置文件，防止升级替换文件时
+### 用新安装包的随机凭证覆盖与数据库实际状态一致的旧配置。
+
+set -u
+
+BACKUP_DIR="$TRIM_TEMP_UPGRADE_FOLDER"
+SRC_DIR="${TRIM_APPDEST}/docker"
+
+if [ -z "$BACKUP_DIR" ]; then
+    exit 0
+fi
+
+mkdir -p "$BACKUP_DIR"
+
+for f in database.env 初始密码.txt pgadmin-servers.json; do
+    if [ -f "$SRC_DIR/$f" ]; then
+        cp -f "$SRC_DIR/$f" "$BACKUP_DIR/$f"
+    fi
+done
 
 exit 0

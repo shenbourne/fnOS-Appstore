@@ -1,10 +1,104 @@
 #!/bin/bash
 
-### 安装后执行：配置文件实际在 install_init 阶段已生成。
-### 这里调用幂等的 ensure-config.sh 作为兜底（正常情况直接退出）。
+### 安装后执行：
+### 1. 若向导中填写了自定义密码，同步到数据库与 pgAdmin（容器可能已在运行，
+###    需要 docker exec 在线修改，并回写 database.env）；
+### 2. 把最终账号信息写入文件管理器共享文件夹「postgres」的 初始密码.txt。
+### 若两项密码均留空（使用安装包生成的随机密码），则无需改动任何配置。
 
 set -u
 
-bash "${TRIM_APPDEST}/docker/ensure-config.sh"
+ENV_FILE="${TRIM_APPDEST}/docker/database.env"
 
-exit $?
+if [ ! -f "$ENV_FILE" ]; then
+    echo "配置文件缺失：$ENV_FILE，安装包可能已损坏，请重新安装。" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+fi
+
+get_val() {
+    grep "^$1=" "$ENV_FILE" | cut -d= -f2-
+}
+
+DB_USER="$(get_val POSTGRES_USER)"
+DB_NAME="$(get_val POSTGRES_DB)"
+DB_PASS="$(get_val POSTGRES_PASSWORD)"
+PG_EMAIL="$(get_val PGADMIN_DEFAULT_EMAIL)"
+PG_PASS="$(get_val PGADMIN_DEFAULT_PASSWORD)"
+
+NEW_DB_PASS="${wizard_db_password:-}"
+NEW_PG_PASS="${wizard_pgadmin_password:-}"
+CHANGED=0
+
+# ---- 数据库超级用户密码 ----
+if [ -n "$NEW_DB_PASS" ] && [ "$NEW_DB_PASS" != "$DB_PASS" ]; then
+    # 等待数据库就绪（首次初始化可能要拉镜像 + initdb，最多等 120 秒）
+    i=0
+    until docker exec postgres pg_isready -U "$DB_USER" > /dev/null 2>&1; do
+        i=$((i + 1))
+        if [ "$i" -ge 60 ]; then
+            echo "数据库尚未就绪，密码修改失败，请稍后重试。" > "$TRIM_TEMP_LOGFILE"
+            exit 1
+        fi
+        sleep 2
+    done
+
+    if ! docker exec postgres psql -U "$DB_USER" -d "$DB_NAME" \
+            -c "ALTER USER \"$DB_USER\" WITH PASSWORD '$NEW_DB_PASS'" > /dev/null 2>&1; then
+        echo "数据库密码修改失败。" > "$TRIM_TEMP_LOGFILE"
+        exit 1
+    fi
+    DB_PASS="$NEW_DB_PASS"
+    CHANGED=1
+fi
+
+# ---- pgAdmin 登录密码 ----
+if [ -n "$NEW_PG_PASS" ] && [ "$NEW_PG_PASS" != "$PG_PASS" ]; then
+    i=0
+    until docker exec postgres-pgadmin /venv/bin/python /pgadmin4/setup.py \
+            update-user "$PG_EMAIL" --password "$NEW_PG_PASS" > /dev/null 2>&1; do
+        i=$((i + 1))
+        if [ "$i" -ge 45 ]; then
+            echo "pgAdmin 密码修改失败：服务未就绪或命令执行失败。" > "$TRIM_TEMP_LOGFILE"
+            exit 1
+        fi
+        sleep 2
+    done
+    PG_PASS="$NEW_PG_PASS"
+    CHANGED=1
+fi
+
+# ---- 密码有变化时回写 database.env ----
+if [ "$CHANGED" = "1" ]; then
+    {
+        printf 'POSTGRES_USER=%s\n' "$DB_USER"
+        printf 'POSTGRES_PASSWORD=%s\n' "$DB_PASS"
+        printf 'POSTGRES_DB=%s\n' "$DB_NAME"
+        printf 'PGADMIN_DEFAULT_EMAIL=%s\n' "$PG_EMAIL"
+        printf 'PGADMIN_DEFAULT_PASSWORD=%s\n' "$PG_PASS"
+    } > "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
+fi
+
+# ---- 共享文件夹中的账号信息文件（始终写入最终值） ----
+SHARE_DIR="$(echo "${TRIM_DATA_SHARE_PATHS:-}" | cut -d: -f1)"
+if [ -z "$SHARE_DIR" ]; then
+    SHARE_DIR="$TRIM_PKGVAR"
+fi
+mkdir -p "$SHARE_DIR"
+
+{
+    echo "PostgreSQL 应用初始账号信息"
+    echo "请妥善保管本文件，确认无误后可自行删除。"
+    echo ""
+    echo "数据库连接地址: <飞牛IP>:5432"
+    echo "数据库超级用户: $DB_USER"
+    echo "数据库密码: $DB_PASS"
+    echo ""
+    echo "pgAdmin 面板: http://<飞牛IP>:5050"
+    echo "pgAdmin 邮箱: $PG_EMAIL"
+    echo "pgAdmin 密码: $PG_PASS"
+} > "$SHARE_DIR/初始密码.txt"
+
+chmod 600 "$SHARE_DIR/初始密码.txt"
+
+exit 0

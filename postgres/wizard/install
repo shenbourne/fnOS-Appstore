@@ -1,94 +1,32 @@
 [
   {
-    "stepTitle": "数据库设置",
+    "stepTitle": "密码设置（均可留空）",
     "items": [
-      {
-        "type": "text",
-        "field": "wizard_db_user",
-        "label": "超级用户名称",
-        "initValue": "postgres",
-        "rules": [
-          {
-            "required": true,
-            "message": "请输入超级用户名称"
-          },
-          {
-            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
-            "message": "仅支持字母、数字、下划线，且以字母或下划线开头"
-          }
-        ]
-      },
       {
         "type": "password",
         "field": "wizard_db_password",
-        "label": "超级用户密码（留空自动生成随机密码）",
+        "label": "数据库超级用户密码（留空使用安装包生成的随机密码）",
         "rules": [
           {
-            "min": 6,
-            "message": "密码至少 6 位"
-          }
-        ]
-      },
-      {
-        "type": "text",
-        "field": "wizard_db_name",
-        "label": "初始数据库名称",
-        "initValue": "postgres",
-        "rules": [
-          {
-            "required": true,
-            "message": "请输入初始数据库名称"
-          },
-          {
-            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
-            "message": "仅支持字母、数字、下划线，且以字母或下划线开头"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "stepTitle": "pgAdmin 管理面板",
-    "items": [
-      {
-        "type": "text",
-        "field": "wizard_pgadmin_email",
-        "label": "pgAdmin 登录邮箱",
-        "initValue": "admin@fnos.local",
-        "rules": [
-          {
-            "required": true,
-            "message": "请输入登录邮箱"
-          },
-          {
-            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
-            "message": "请输入有效的邮箱地址"
+            "pattern": "^[A-Za-z0-9_!@#%+=?*-]{6,64}$",
+            "message": "6-64 位，仅限字母、数字及 _!@#%+=?*- 符号；或留空"
           }
         ]
       },
       {
         "type": "password",
         "field": "wizard_pgadmin_password",
-        "label": "pgAdmin 登录密码",
+        "label": "pgAdmin 登录密码（留空使用安装包生成的随机密码）",
         "rules": [
           {
-            "required": true,
-            "message": "请输入 pgAdmin 登录密码"
-          },
-          {
-            "min": 6,
-            "message": "密码至少 6 位"
+            "pattern": "^[A-Za-z0-9_!@#%+=?*-]{6,64}$",
+            "message": "6-64 位，仅限字母、数字及 _!@#%+=?*- 符号；或留空"
           }
         ]
-      }
-    ]
-  },
-  {
-    "stepTitle": "确认信息",
-    "items": [
+      },
       {
         "type": "tips",
-        "helpText": "数据库连接地址：飞牛IP:5432；pgAdmin 面板：http://飞牛IP:5050（数据库已预配置，首次连接输入数据库密码即可）。若数据库密码留空，将自动生成 postgres_ 开头的随机密码，与所有账号信息一起保存到文件管理器共享文件夹「postgres」中的「初始密码.txt」，请安装后及时查看并妥善保管。数据库文件保存在应用数据目录中，升级应用不会丢失数据。"
+        "helpText": "数据库连接地址：飞牛IP:5432（超级用户固定为 postgres）；pgAdmin 面板：http://飞牛IP:5050（登录邮箱固定为 admin@fnos.local，可在面板内添加更多用户）。留空时密码由安装包自动生成（postgres_ 开头），所有账号信息保存在文件管理器共享文件夹「postgres」的「初始密码.txt」中，请安装后及时查看并妥善保管。数据库文件持久化保存，升级不丢失。"
       }
     ]
   }
