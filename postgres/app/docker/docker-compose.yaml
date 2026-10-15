@@ -19,15 +19,18 @@ services:
     image: dpage/pgadmin4:latest
     container_name: postgres-pgadmin
     restart: unless-stopped
-    # dpage/pgadmin4 镜像默认以非 root 用户（uid 5050）运行，无法绑定容器内 80 端口，
-    # 且无法修正数据目录属主；以 root 运行由官方 entrypoint 完成 chown 后降权
+    # dpage/pgadmin4 镜像默认以非 root 用户（uid 5050）运行：既无法绑定容器内
+    # 特权端口 80（镜像依赖 CAP_NET_BIND_SERVICE 文件能力，部分内核/存储驱动不生效），
+    # 也无法修正数据目录属主。这里以 root 启动，由官方 entrypoint 完成 chown 后
+    # 降权运行；同时显式监听非特权端口 8080，彻底绕开 capabilities 兼容性问题。
     user: "0:0"
     env_file:
       - "${TRIM_APPDEST}/docker/database.env"
     environment:
       PGADMIN_DISABLE_POSTFIX: "True"
+      PGADMIN_LISTEN_PORT: 8080
     ports:
-      - "5050:80"
+      - "5050:8080"
     volumes:
       - "${TRIM_APPDEST}/docker/pgadmin-servers.json:/pgadmin4/servers.json:ro"
       - "${TRIM_PKGVAR}/pgadmin:/var/lib/pgadmin"

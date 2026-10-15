@@ -1,5 +1,5 @@
 appname=postgres
-version=1.2.4
+version=1.2.5
 display_name=PostgreSQL
 desc=PostgreSQL 关系数据库服务，内置 pgAdmin 4 可视化管理面板（基于官方 postgres:17-alpine 与 dpage/pgadmin4 镜像，支持 x86 与 ARM）。数据库宿主端口 5434（容器内仍为 5432），管理面板 http://飞牛IP:5050。数据库超级用户密码可留空自动生成随机密码，数据持久化保存，升级不丢失。
 source=thirdparty
