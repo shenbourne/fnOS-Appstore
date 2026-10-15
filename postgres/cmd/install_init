@@ -4,4 +4,19 @@
 ### 所有配置文件（database.env / pgadmin-servers.json / 初始密码.txt）均已随包发布，
 ### 此处无需生成任何文件。
 
+### 一次性迁移清理（v1.2.5 引入）：
+### v1.2.4 及更早版本的打包流程每次构建生成新的随机数据库密码，而 PostgreSQL
+### 只在首次 initdb 时读取 POSTGRES_PASSWORD——若卸载重装时数据目录残留旧集群，
+### 新安装包内的密码与旧集群不匹配，pgAdmin 将无法连接数据库。
+### 判定条件：数据目录已是初始化过的集群（PG_VERSION 存在），但配套的 pgAdmin
+### 数据文件（pgadmin4.db）不存在——说明这是损坏/不完整安装的残留，可安全清理。
+### 正常使用的安装两者都存在，不会触发；全新安装 data 为空，也不会触发。
+DATA_DIR="${TRIM_PKGVAR}/data"
+PGADMIN_DIR="${TRIM_PKGVAR}/pgadmin"
+
+if [ -f "$DATA_DIR/PG_VERSION" ] && [ ! -f "$PGADMIN_DIR/pgadmin4.db" ]; then
+    rm -rf "$DATA_DIR" "$PGADMIN_DIR"
+    mkdir -p "$DATA_DIR" "$PGADMIN_DIR"
+fi
+
 exit 0
