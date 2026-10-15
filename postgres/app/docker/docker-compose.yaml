@@ -19,8 +19,13 @@ services:
     image: dpage/pgadmin4:latest
     container_name: postgres-pgadmin
     restart: unless-stopped
+    # dpage/pgadmin4 镜像默认以非 root 用户（uid 5050）运行，无法绑定容器内 80 端口，
+    # 且无法修正数据目录属主；以 root 运行由官方 entrypoint 完成 chown 后降权
+    user: "0:0"
     env_file:
       - "${TRIM_APPDEST}/docker/database.env"
+    environment:
+      PGADMIN_DISABLE_POSTFIX: "True"
     ports:
       - "5050:80"
     volumes:
