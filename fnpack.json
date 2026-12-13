@@ -1,0 +1,151 @@
+{
+  "schema_version": "2",
+  "source_info": {
+    "name": "shenbourne 的 fnOS 应用源",
+    "author": "shenbourne",
+    "homepage": "https://github.com/shenbourne/fnOS-Appstore",
+    "description": "飞牛 fnOS 第三方应用打包源：PicList 图床工作台、ToolNest 开发者工具箱、MinerU 文档解析、PostgreSQL + pgAdmin。"
+  },
+  "apps": {
+    "piclist": {
+      "display_name": "PicList",
+      "desc": "PicList 图床工作台：上传文件、查看图片相册、删除受支持图床的云端图片，支持分层设置、插件和脚本管理。安装和设置中可自定义 HTTP 访问端口，升级保留原 API Key 和数据。",
+      "platform": [
+        "all"
+      ],
+      "categories": [
+        "系统工具",
+        "生活服务"
+      ],
+      "icon_url": "piclist/ICON_256.PNG",
+      "readme_url": "https://github.com/shenbourne/fnOS-Appstore/blob/main/piclist-README.md",
+      "bug_report_url": "https://github.com/shenbourne/fnOS-Appstore/issues",
+      "maintainer": "Kuingsmile",
+      "maintainer_url": "https://github.com/Kuingsmile/PicList-Core",
+      "distributor": "shenbourne",
+      "distributor_url": "https://github.com/shenbourne/fnOS-Appstore",
+      "run_as": "package",
+      "install_type": "",
+      "is_docker": true,
+      "service_port": "36677",
+      "releases": {
+        "1.4.1": {
+          "changelog": "支持在安装、升级和应用设置中自定义 HTTP 访问端口，默认 36677，桌面入口和密钥说明随端口更新。",
+          "updated_at": "2026-12-13T22:05:00+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/piclist-1.4.1.fpk",
+              "sha256": "82a311eafe3e36cf5666dd2b068bf38b71dd075430e896385948d2bbc7dc90f9",
+              "size": 258473
+            }
+          }
+        }
+      }
+    },
+    "toolnest": {
+      "display_name": "ToolNest",
+      "desc": "ToolNest 开发者工具箱，包含文本、编码、网络等实用工具。支持在安装、升级和应用设置中自定义 HTTP 访问端口（默认 8080），数据持久化保存。",
+      "platform": [
+        "all"
+      ],
+      "categories": [
+        "编程开发",
+        "系统工具"
+      ],
+      "icon_url": "toolnest/ICON_256.PNG",
+      "readme_url": "https://github.com/shenbourne/fnOS-Appstore/blob/main/toolnest-README.md",
+      "bug_report_url": "https://github.com/shenbourne/fnOS-Appstore/issues",
+      "maintainer": "shenbourne",
+      "maintainer_url": "https://github.com/shenbourne/Tool-Nest",
+      "distributor": "shenbourne",
+      "distributor_url": "https://github.com/shenbourne/fnOS-Appstore",
+      "run_as": "package",
+      "install_type": "",
+      "is_docker": true,
+      "service_port": "8080",
+      "releases": {
+        "1.0.4": {
+          "changelog": "新增安装、升级和应用设置中的访问端口配置，默认 8080，桌面入口同步使用所选端口；保留此前 HTTP、FFmpeg、UUID 兼容修复及原数据卷。",
+          "updated_at": "2026-12-07T14:19:00+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/toolnest-1.0.4.fpk",
+              "sha256": "6b905c9b86569e3e2081f03dc421048d8bc9c2ed1096070b5d31204bb4b998ef",
+              "size": 136809
+            }
+          }
+        }
+      }
+    },
+    "mineru": {
+      "display_name": "MinerU",
+      "desc": "MinerU 文档解析 Web 界面，使用社区 latest 镜像（内置模型），需要 NVIDIA GPU、CUDA 13.0 兼容驱动和 NVIDIA Container Toolkit。",
+      "platform": [
+        "all"
+      ],
+      "categories": [
+        "AI赋能",
+        "教育学习"
+      ],
+      "icon_url": "mineru/ICON_256.PNG",
+      "readme_url": "https://github.com/shenbourne/fnOS-Appstore/blob/main/mineru-README.md",
+      "bug_report_url": "https://github.com/shenbourne/fnOS-Appstore/issues",
+      "maintainer": "opendatalab",
+      "maintainer_url": "https://github.com/opendatalab/MinerU",
+      "distributor": "shenbourne",
+      "distributor_url": "https://github.com/shenbourne/fnOS-Appstore",
+      "run_as": "package",
+      "install_type": "",
+      "is_docker": true,
+      "service_port": "7860",
+      "releases": {
+        "1.0.0": {
+          "changelog": "首次发布：Docker 部署、Web 桌面入口、GPU 支持及解析临时目录持久化。",
+          "updated_at": "2026-11-02T21:21:00+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/mineru-1.0.0.fpk",
+              "sha256": "193fcf7d6dd6b771fa0b61456f742614d1e88ba8701f6b988d3af62813f229f1",
+              "size": 21406
+            }
+          }
+        }
+      }
+    },
+    "postgres": {
+      "display_name": "PostgreSQL",
+      "desc": "PostgreSQL 关系数据库服务，内置 pgAdmin 4 可视化管理面板。数据库宿主端口 5434，管理面板端口 5050；密码可留空自动生成随机密码，数据持久化保存。",
+      "platform": [
+        "all"
+      ],
+      "categories": [
+        "编程开发",
+        "系统工具"
+      ],
+      "icon_url": "postgres/ICON_256.PNG",
+      "readme_url": "https://github.com/shenbourne/fnOS-Appstore/blob/main/README.md",
+      "bug_report_url": "https://github.com/shenbourne/fnOS-Appstore/issues",
+      "maintainer": "PostgreSQL Global Development Group",
+      "maintainer_url": "https://www.postgresql.org/",
+      "distributor": "shenbourne",
+      "distributor_url": "https://github.com/shenbourne/fnOS-Appstore",
+      "run_as": "package",
+      "install_type": "",
+      "is_docker": true,
+      "service_port": "5434",
+      "releases": {
+        "1.2.5": {
+          "changelog": "数据库宿主端口由 5432 改为 5434，规避部分设备上 5432 已被系统或其他服务占用导致的启动失败（容器内端口仍为 5432，连接时注意使用映射端口）。",
+          "updated_at": "2026-10-15T23:45:00+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/postgres-1.2.5.fpk",
+              "sha256": "f080637c81a8636f41493ca7cf2ab042533b01d3bb7cc99106a8f0173dea274b",
+              "size": 11032
+            }
+          }
+        }
+      }
+    }
+  }
+}
