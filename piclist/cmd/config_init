@@ -1,0 +1,4 @@
+#!/bin/bash
+set -e
+. "$(dirname "${BASH_SOURCE[0]}")/port-settings.sh"
+piclist_validate_port

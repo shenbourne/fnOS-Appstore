@@ -1,0 +1,13 @@
+{
+  ".url": {
+    "toolnest.main": {
+      "title": "ToolNest",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "port": "${wizard_toolnest_port}",
+      "url": "/",
+      "allUsers": true
+    }
+  }
+}

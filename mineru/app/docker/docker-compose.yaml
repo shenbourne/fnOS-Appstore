@@ -1,0 +1,27 @@
+services:
+  mineru:
+    image: windoze/mineru:latest
+    container_name: fnos-mineru
+    restart: unless-stopped
+    command: ["mineru-gradio", "--server-name", "0.0.0.0", "--server-port", "7860"]
+    ports:
+      - "7860:7860"
+    environment:
+      MINERU_MODEL_SOURCE: local
+      GRADIO_TEMP_DIR: /data/gradio
+    volumes:
+      - mineru-data:/data
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+volumes:
+  mineru-data:
+    name: fnos-mineru-data

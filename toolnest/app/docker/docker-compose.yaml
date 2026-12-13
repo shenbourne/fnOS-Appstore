@@ -1,0 +1,26 @@
+services:
+  toolnest:
+    image: shenbourne/tool-nest@sha256:639d50399a78ebf4ae74cbb5e7b96e78240f11a794dacf80805469582e0dafbd
+    container_name: fnos-toolnest
+    restart: unless-stopped
+    command: ["node", "--require", "/app/fnos-http-compat.cjs", "apps/server/dist/index.js"]
+    ports:
+      - "${wizard_toolnest_port:-8080}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATA_DIR: /app/data
+      FNOS_HTTP_COMPAT_WEB_ROOT: /app/apps/web/dist
+    volumes:
+      - toolnest-data:/app/data
+      - ./http-compat.cjs:/app/fnos-http-compat.cjs:ro
+      - ./browser-compat.js:/app/fnos-browser-compat.js:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+volumes:
+  toolnest-data:
+    name: fnos-toolnest-data

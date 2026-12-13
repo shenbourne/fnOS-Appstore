@@ -1,0 +1,13 @@
+appname=piclist
+version=1.4.1
+display_name=PicList
+desc=PicList 图床工作台：上传文件、查看图片相册、删除受支持图床的云端图片，支持分层设置、插件和脚本管理。Docker 部署，升级保留原 API Key 和数据。
+platform=all
+source=thirdparty
+maintainer=Community
+distributor=Community
+checkport=false
+ctl_stop=true
+changelog=支持在安装、升级和应用设置中自定义 HTTP 访问端口，默认 36677，桌面入口和密钥说明随端口更新。
+desktop_uidir=ui
+desktop_applaunchname=piclist.main

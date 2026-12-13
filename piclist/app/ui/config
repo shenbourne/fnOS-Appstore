@@ -1,0 +1,13 @@
+{
+  ".url": {
+    "piclist.main": {
+      "title": "PicList 图床工作台",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "port": "${wizard_piclist_port}",
+      "url": "/",
+      "allUsers": true
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "browserErrors": [],
+  "widths": [
+    1440,
+    780,
+    390,
+    320
+  ],
+  "navigation": 6,
+  "inheritance": true,
+  "secondUploader": true,
+  "dynamicPluginFields": true,
+  "scriptsDisabledUntilEnabled": true,
+  "savingPreventsDraftLoss": true,
+  "globalFieldsRendered": 47
+}

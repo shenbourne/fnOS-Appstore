@@ -1,0 +1,86 @@
+[
+  {
+    "file": "github.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/github.webp",
+    "bytes": 10840,
+    "sha256": "64e4bf18346062489f6837fd2c106b20a35e65bf0299a7e0807fc9e562fecc1e"
+  },
+  {
+    "file": "aliyun.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/aliyun.webp",
+    "bytes": 2716,
+    "sha256": "8149f7b4b125e27b3e9a7dafe71a6659250ace8f2dbdbc90469d65e7ce90b437"
+  },
+  {
+    "file": "tcyun.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/tcyun.webp",
+    "bytes": 3570,
+    "sha256": "18dbfd12965a9bbb4b3a6d32fba5fec01b488507b147148512d44c68aab0aaec"
+  },
+  {
+    "file": "qiniu.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/qiniu.webp",
+    "bytes": 11014,
+    "sha256": "55f76626ba1eee3393ce077b9d137274c1c1b5638178d55f5816a4d45be7874f"
+  },
+  {
+    "file": "upyun.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/upyun.webp",
+    "bytes": 6646,
+    "sha256": "c409a91f7dd32f67afba7a5c1d5b213e461de872d0ae245dd47d0c0cdad888d0"
+  },
+  {
+    "file": "aws-s3-plist.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/s3plist.webp",
+    "bytes": 7604,
+    "sha256": "60fc6daf8a91e953d4d8acd34144a70ac5eb93fef223511a278e71c761d3c2fe"
+  },
+  {
+    "file": "imgur.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/imgur.webp",
+    "bytes": 14062,
+    "sha256": "8242c22673ae46e88c2be386d150aa619548728b4da86d78a2501987911bfe5a"
+  },
+  {
+    "file": "smms.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/smms.webp",
+    "bytes": 16904,
+    "sha256": "177eda71e29bf1b8e24956df5cc0d8684fe89c22ade2029917bf1ca2d8fd58e3"
+  },
+  {
+    "file": "local.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/local.webp",
+    "bytes": 17960,
+    "sha256": "ec54c926e9361b8c16c1b6d11208c942ceed93ad1bdbeb299e36e4270bdabc52"
+  },
+  {
+    "file": "sftpplist.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/sftp.webp",
+    "bytes": 1962,
+    "sha256": "8fee073603ff6b1521a617d65cdb83f2c5d128d3f3df59eddfc3661a5e2864da"
+  },
+  {
+    "file": "webdavplist.webp",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/src/renderer/public/assets/webdavplist.webp",
+    "bytes": 8474,
+    "sha256": "751f958c4cb8f8f16b11b1db567ea3fe1c4098d2509a0f728c5320d51de7c35a"
+  },
+  {
+    "file": "piclist.png",
+    "source": "https://raw.githubusercontent.com/Kuingsmile/PicList/9f302d05e91aed2c1e34680d3c88147b5b1b8474/resources/roundLogo.png",
+    "bytes": 50922,
+    "sha256": "12fc1d33f35693e2712a8f104b164ca461400fddacb321661766bada4dce9992"
+  },
+  {
+    "file": "alistplist.svg",
+    "source": "https://raw.githubusercontent.com/alist-org/logo/547ff8157f12d9ba48f6fe20a99ab10ac72c66e8/logo.svg",
+    "bytes": 2676,
+    "sha256": "1e999861f7eb17b364033e13744f5d67d3c9714c55c73339eac423d77505c2ac"
+  },
+  {
+    "file": "lskyplist.ico",
+    "source": "https://raw.githubusercontent.com/lsky-org/lsky-pro/38d52c4609eb85236b45ac75acac2ced55174953/public/favicon.ico",
+    "bytes": 67646,
+    "sha256": "89e0462105404391c6a8d85b769185ab8f28b8a4be45481a8b46b61ada14805a"
+  }
+]

@@ -1,0 +1,16 @@
+#!/bin/bash
+set -e
+case "$1" in
+  start)
+    . "$(dirname "${BASH_SOURCE[0]}")/port-settings.sh"
+    toolnest_validate_port
+    exit 0
+    ;;
+  stop) exit 0 ;;
+  status)
+    state=$(docker inspect --format '{{.State.Status}}' fnos-toolnest 2>/dev/null) || exit 3
+    [ "$state" = "running" ] && exit 0
+    exit 3
+    ;;
+  *) exit 1 ;;
+esac

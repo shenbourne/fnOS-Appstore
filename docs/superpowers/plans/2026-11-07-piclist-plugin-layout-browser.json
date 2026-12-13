@@ -1,0 +1,26 @@
+{
+  "browserErrors": [],
+  "widths": [
+    1440,
+    780,
+    390,
+    320
+  ],
+  "navigation": 7,
+  "gallery": true,
+  "inheritance": true,
+  "secondUploader": true,
+  "dynamicPluginFields": true,
+  "scriptsDisabledUntilEnabled": true,
+  "savingPreventsDraftLoss": true,
+  "pluginTabsAndSearch": true,
+  "pluginDraftPreservedAcrossTabs": true,
+  "profileSaveWaitsForSettings": true,
+  "pluginGridColumns": {
+    "1440": 3,
+    "780": 2,
+    "390": 1,
+    "320": 1
+  },
+  "globalFieldsRendered": 47
+}

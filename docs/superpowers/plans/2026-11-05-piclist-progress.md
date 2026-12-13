@@ -1,0 +1,26 @@
+# Execution ledger — plan: 2026-11-05-piclist-settings-plugins-scripts.md
+
+- Design approved by user on 2026-11-05; planning and development explicitly authorized.
+- Ruling: keep the current existing feature branch and untracked application files; do not create a new branch/worktree or commit.
+- Ruling: execute continuously with bounded helper-module delegation to group/flash, main integration locally and one independent final review.
+- Pre-flight: settings consumes plain config; scripts consumes transaction({revision}, operation); plugins consumes a Core engine only. Controller owns shared store, worker, server and browser integration, avoiding overlapping write sets.
+- Task 1: store and runtime implemented; revision/backup/rollback/restart tests pass. Integration uncovered and fixed shared-object replacement, drain-timeout admission recovery and native plugin failure reporting, each with a failing regression first.
+- Task 2: typed settings completed by helper; 18 focused tests pass. Worker now supplies registered languages, transformers, providers and detected Sharp encoders; transformer callbacks validate submitted values.
+- Task 3: scripts completed by helper; lifecycle/advanced file protections and transaction rollback covered. Integration added missing config revisions to read/list responses after observing the failing write-precondition test.
+- Task 4: plugins/catalog completed by helper; all 100 upstream table rows included. Literal package path compatibility is preloaded for both disposable workers and upload backend.
+- Task 5: frontend integration in progress; grouped forms and plugin/script UI delegated to distinct helpers, application integration local. Browser dependencies installed only into `.verify/browser-deps`.
+- Task 6: documentation/styling delegated; full review, actual Core validation and packaging pending.
+- Browser: six navigation entries, target/profile labels, configured-provider ordering, form saves, JSON draft preservation and script default-disabled creation passed in Chrome at 1440/780/390/320 widths, without browser exceptions or horizontal overflow.
+- Runtime integration: isolated PicList-Core 3.0.2 exercised real local uploads, layered false overrides, second-uploader rename synchronization, dotted/scoped plugin toggles, and lifecycle execution only after manual enable. Docker/fnOS validation remains unavailable.
+- Final review received: four material P2 findings, no P0/P1. All enter the fix pass: multi-select normalization, transformer conditional refresh, second-uploader dependent selection, aborted-write service recovery feedback.
+- Final: fixed initial-start/restart overlap — `backend restart waits for initial startup` RED→GREEN; three backend/drain tests pass. Controller now serializes start/drain/restart/close.
+- Final: fixed edits during pending saves — actual Chrome slow-request regression RED→GREEN; the workspace pauses interaction until save and refresh complete, including JSON saves.
+- Final: fixed multi-select scalar defaults — `uploader and transformer multi-select defaults` RED→GREEN, preserving arrays and rejecting scalar answers.
+- Final: fixed swallowed recovery failure — `aborted writes expose service recovery failure` RED→GREEN; configuration restoration and upload-service recovery are reported separately without internal exception details.
+- Final: fixed dependent second-uploader profile selection — forms `setValue` regressions RED→GREEN; actual Chrome verifies changing the profile first and then its provider submits the new provider's valid default profile.
+- Final: fixed transformer conditional fields — Chrome first reproduced the missing required field, then verified worker previews reveal it and submit both values while retaining drafts. Preview requests are scoped by editor, field and sequence.
+- Final: fixed late management saves closing another provider editor — actual Chrome reproduced the loss, then verified the new unsaved profile name and editor stay intact after the old response arrives.
+- Task 5: complete — full native UI, dynamic fields, inheritance, management flows, draft protection and four-width Chrome verification pass.
+- Task 6: complete — final Node suite 181 passed / 0 failed / 2 skipped (183 total); separately enabled real-Core integration 1/1 and installation/upgrade lifecycle 5/5 pass.
+- Package: `dist/piclist-1.3.0.fpk`, 241933 bytes, SHA-256 `3fb862d25f684cfedc6253e567f949916c576fb2c9455a18fa53806b506a98e1`. Archive verifier matched all 38 application files, all 100 catalog entries, manifest checksum, executable modes and restored wizard template.
+- Final scope: no Git commit, branch creation, push, deployment or installation on a user device. Docker/fnOS runtime and actual npm install/update/uninstall remain unverified; actual Core plugin flags/config discovery and local uploads were tested in an isolated host runtime.

@@ -1,0 +1,36 @@
+[
+  {
+    "stepTitle": "PicList 图床工作台",
+    "items": [
+      {
+        "type": "text",
+        "field": "wizard_piclist_port",
+        "label": "HTTP 访问端口",
+        "initValue": "36677",
+        "rules": [
+          { "required": true, "message": "请输入访问端口" },
+          {
+            "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+            "message": "请输入 1–65535 的整数，不要添加空格或前导零"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_piclist_key",
+        "label": "服务访问密钥（已自动生成，可修改；升级安装时沿用旧密钥）",
+        "initValue": "__PICLIST_RANDOM_KEY__",
+        "rules": [
+          {
+            "pattern": "^[A-Za-z0-9_-]{16,64}$",
+            "message": "16-64 位，仅限字母、数字、下划线或连字符"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "访问端口默认 36677，如已被占用请选择其他空闲端口。安装完成后，从共享文件夹「piclist」的「初始密钥.txt」查看地址和密钥，也可点击飞牛桌面图标打开。首次安装需要 Docker 联网拉取镜像。"
+      }
+    ]
+  }
+]

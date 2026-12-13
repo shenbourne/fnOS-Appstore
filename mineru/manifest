@@ -1,0 +1,14 @@
+appname=mineru
+version=1.0.0
+display_name=MinerU
+desc=MinerU 文档解析 Web 界面，使用社区 latest 镜像（内置模型），需要 NVIDIA GPU、CUDA 13.0 兼容驱动和 NVIDIA Container Toolkit。
+platform=all
+source=thirdparty
+maintainer=Community
+distributor=Community
+service_port=7860
+checkport=true
+ctl_stop=true
+changelog=首次发布：Docker 部署、Web 桌面入口、GPU 支持及解析临时目录持久化。
+desktop_uidir=ui
+desktop_applaunchname=mineru.main

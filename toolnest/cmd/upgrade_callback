@@ -1,0 +1,6 @@
+#!/bin/bash
+set -e
+. "$(dirname "${BASH_SOURCE[0]}")/port-settings.sh"
+toolnest_validate_port
+toolnest_refresh_container
+exit 0

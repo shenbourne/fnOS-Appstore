@@ -1,0 +1,23 @@
+#!/bin/bash
+set -Eeuo pipefail
+STAGE="检查安装环境"
+report_error() {
+    local code=$? line=$1
+    trap - ERR
+    local message="PicList ${0##*/} 失败：${STAGE}（行 ${line}，退出码 ${code}）。请检查应用数据目录及共享目录的写入权限。"
+    printf '%s\n' "$message" >&2
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        printf '%s\n' "$message" > "$TRIM_TEMP_LOGFILE" || true
+    fi
+    exit "$code"
+}
+trap 'report_error "$LINENO"' ERR
+. "$(dirname "${BASH_SOURCE[0]}")/port-settings.sh"
+piclist_validate_port
+if [ -z "${TRIM_PKGVAR:-}" ]; then
+    STAGE="系统未提供应用数据目录 TRIM_PKGVAR"
+    false
+fi
+# Credentials live outside the application directory and must already exist.
+STAGE="检查原有 API Key 配置是否存在"
+[ -s "$TRIM_PKGVAR/server.env" ]

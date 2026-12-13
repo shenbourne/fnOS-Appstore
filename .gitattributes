@@ -7,3 +7,19 @@ postgres/config/*      text eol=lf
 postgres/app/docker/*  text eol=lf
 postgres/app/ui/config text eol=lf
 *.sh                   text eol=lf
+
+piclist/manifest text eol=lf
+piclist/cmd/* text eol=lf
+piclist/wizard/* text eol=lf
+piclist/config/* text eol=lf
+piclist/app/docker/* text eol=lf
+
+piclist/app/panel/* text eol=lf
+piclist/app/ui/config text eol=lf
+
+toolnest/manifest text eol=lf
+toolnest/cmd/* text eol=lf
+toolnest/wizard/* text eol=lf
+toolnest/config/* text eol=lf
+toolnest/app/docker/* text eol=lf
+toolnest/app/ui/config text eol=lf

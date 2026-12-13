@@ -1,0 +1,13 @@
+appname=toolnest
+version=1.0.4
+display_name=ToolNest
+desc=ToolNest 开发者工具箱，包含文本、编码、网络等工具。首次安装联网拉取 Docker 镜像；访问端口可在安装向导和应用设置中配置，默认 8080，数据持久化保存。
+platform=all
+source=thirdparty
+maintainer=ToolNest
+distributor=ToolNest
+desktop_uidir=ui
+desktop_applaunchname=toolnest.main
+checkport=false
+ctl_stop=true
+changelog=新增安装、升级和应用设置中的访问端口配置，默认 8080，桌面入口同步使用所选端口；保留此前 HTTP、FFmpeg、UUID 兼容修复及原数据卷。
