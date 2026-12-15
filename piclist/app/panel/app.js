@@ -5,6 +5,7 @@ let globalRevision, processingRevision, providerSettingsRevision, profileRevisio
 let editorSequence=0, settingsSequence=0, stateSequence=0, configSequence=0, providerDirty=false;
 const draftForms=new Set();
 let settingsCategory='general';
+let sessionEpoch=0;
 function setupSettingsCategories(){
  const root=$('preferences-view'),form=$('preferences-form');
  const categories=[
@@ -55,16 +56,11 @@ function applySettingsCategory(){
  const version=$('settings-core-version');if(version)version.textContent=state?.version?`v${state.version}`:'正在读取版本…';
 }
 function setBusy(value){busy=value;$('workspace').inert=value;$('workspace').setAttribute('aria-busy',String(value));}
-function confirmLeave(){if(!providerDirty&&!configDirty&&!draftForms.size&&!management?.isDirty())return true;return confirm('有未保存的修改，确定放弃这些修改并继续？');}
-function clearDrafts(){providerDirty=false;configDirty=false;draftForms.clear();management?.clearDirty();}
+function confirmLeave(){if(!providerDirty&&!configDirty&&!draftForms.size&&!management?.isDirty()&&!cloud?.isDirty())return true;return confirm('有未保存的修改，确定放弃这些修改并继续？');}
+function clearDrafts(){providerDirty=false;configDirty=false;draftForms.clear();management?.clearDirty();cloud?.reset();}
 function savedResult(result){if(state&&result.revision)state.revision=result.revision;if(result.serviceReady===false){$('service-status').textContent='配置已保存，上传服务未就绪';$('restart-service').hidden=false;toast(result.warning||'配置已保存，但上传服务未就绪',true);}else if(result.serviceReady===true){$('service-status').textContent='服务已连接';$('restart-service').hidden=true;}if(configDirty)$('config-result').textContent='其他设置已更新；JSON 草稿保留，重新加载后才能提交。';}
 function setupManagement(){
  const historyNav=document.querySelector('[data-view="history"]');
- const galleryNav=historyNav.cloneNode(true);
- galleryNav.dataset.view='gallery';galleryNav.title='相册';galleryNav.setAttribute('aria-label','相册');galleryNav.querySelector('.nav-label').textContent='相册';
- galleryNav.querySelector('path').setAttribute('d','M8 3h12v13H8z M4 7v13h12 M8 13l4-4 3 3 2-2 3 3 M16 7h.01');
- historyNav.before(galleryNav);
- document.querySelector('.content').append($('gallery-template').content.cloneNode(true));
  for(const [name,label,path] of [['plugins','插件管理','M9 3v6H3v6h6v6h6v-6h6V9h-6V3Z'],['scripts','脚本管理','M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16']]){
   const button=document.createElement('button');button.type='button';button.className='nav';button.dataset.view=name;button.title=label;button.setAttribute('aria-label',label);
   button.innerHTML=`<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span class="nav-label">${label}</span>`;
@@ -85,16 +81,30 @@ function setupManagement(){
  const save=$('provider-form').querySelector('button[type="submit"]');const saveRow=document.createElement('div');saveRow.className='form-footer';saveRow.append(save);$('provider-form').append(saveRow);
  $('provider-form').addEventListener('input',()=>{providerDirty=true;});
  $('config-json').addEventListener('input',()=>{configDirty=true;});
- window.addEventListener('beforeunload',event=>{if(providerDirty||configDirty||draftForms.size||management.isDirty()){event.preventDefault();event.returnValue='';}});
+ window.addEventListener('beforeunload',event=>{if(providerDirty||configDirty||draftForms.size||management.isDirty()||cloud?.isDirty()){event.preventDefault();event.returnValue='';}});
 }
 let management;
 setupManagement();
 management=window.PicListManagement.create({api,toast,reloadState:()=>loadState(selected),renderForm:(container,fields,options)=>window.PicListForms.render(container,fields,options),confirmLeave,markDirty:()=>{},onSaved:savedResult});
-const gallery=window.PicListGallery.create({api,copy,toast});
+const uploadHistory=window.PicListHistory.create({
+ api,copy,toast,formatLinks,providers:()=>state?.providers||[]
+});
+let cloud=window.PicListCloud?.create({api,copy,toast});
+if(!cloud)cloud={open(){},reset(){},isDirty(){return false;}};
 function toast(message,error=false){const el=$('toast');el.textContent=message;el.classList.toggle('error',error);el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,4500);}
-async function api(path,options={}){const res=await fetch(path,options);let data;try{data=await res.json();}catch{throw new Error('服务响应异常，请稍后重试');}if(res.status===401){showLogin();throw new Error(data.error||'请重新登录');}if(!res.ok){if(data.serviceReady===false){$('service-status').textContent='上传服务未就绪';$('restart-service').hidden=false;}throw new Error(data.error||'操作失败');}return data;}
-function showLogin(){$('login').hidden=false;$('workspace').hidden=true;$('key').value='';gallery.reset();}
-function view(name){if(name===activeView)return;if(busy){toast('正在保存，请稍候');return;}if(!confirmLeave())return;clearDrafts();editorSequence++;settingsSequence++;activeView=name;document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==`${name}-view`);document.querySelectorAll('.nav').forEach(el=>el.classList.toggle('active',el.dataset.view===name));$('page-label').textContent={upload:'上传文件',settings:'图床配置',history:'上传记录',gallery:'相册',preferences:'通用设置',plugins:'插件管理',scripts:'脚本管理'}[name];if(name==='history')loadHistory();if(name==='gallery')gallery.load();if(name==='preferences'){loadConfig();loadGlobalSettings();}if(name==='settings')showProfiles();if(name==='plugins'||name==='scripts')management.open(name).catch(error=>toast(error.message,true));}
+async function api(path,options={}){
+ const epoch=sessionEpoch;
+ const assertActive=()=>{options.signal?.throwIfAborted();if(epoch!==sessionEpoch)throw new DOMException('请求已失效','AbortError');};
+ assertActive();
+ let res;try{res=await fetch(path,options);}catch(error){assertActive();throw error;}
+ assertActive();
+ let data;try{data=await res.json();}catch{assertActive();throw Object.assign(new Error('服务响应异常，请稍后重试'),{status:res.status});}
+ assertActive();
+ if(res.status===401){if(path==='/api/login')$('key').value='';else showLogin();throw Object.assign(new Error(data.error||'请重新登录'),{status:res.status});}
+ if(!res.ok){if(data.serviceReady===false){$('service-status').textContent='上传服务未就绪';$('restart-service').hidden=false;}throw Object.assign(new Error(data.error||'操作失败'),{status:res.status});}return data;
+}
+function showLogin(){sessionEpoch++;$('login').hidden=false;$('workspace').hidden=true;$('key').value='';$('login-form').querySelector('button[type=submit]').disabled=false;uploadHistory.reset();cloud.reset();}
+function view(name){if(name===activeView)return;if(busy){toast('正在保存，请稍候');return;}if(!confirmLeave())return;clearDrafts();editorSequence++;settingsSequence++;if(activeView==='history')uploadHistory.close();if(activeView==='cloud')cloud.reset();activeView=name;document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==`${name}-view`);document.querySelectorAll('.nav').forEach(el=>el.classList.toggle('active',el.dataset.view===name));$('page-label').textContent={upload:'上传文件',settings:'图床配置',history:'上传记录',cloud:'云端相册',preferences:'通用设置',plugins:'插件管理',scripts:'脚本管理'}[name];if(name==='history')uploadHistory.open();if(name==='cloud')cloud.open();if(name==='preferences'){loadConfig();loadGlobalSettings();}if(name==='settings')showProfiles();if(name==='plugins'||name==='scripts')management.open(name).catch(error=>toast(error.message,true));}
 async function loadState(preferredId,preferredName){
  const request=++stateSequence,next=await api('/api/state');if(request!==stateSequence)return;
  const preserveEditor=providerDirty||draftForms.has('provider')||draftForms.has('profile')||(activeView==='settings'&&!$('provider-form').hidden&&!preferredName);
@@ -276,9 +286,9 @@ async function loadScriptChoices(){
   providerEditor.update(provider.fields.map(field=>({...field,value:values[field.name],...(field.name==='uploadScriptName'?{type:'select',choices}:{} )})));
  }catch(error){if(sequence===editorSequence)toast(error.message,true);}
 }
-async function enter(){await loadState();$('login').hidden=true;$('workspace').hidden=false;view('upload');try{const result=await api('/heartbeat');$('service-status').textContent=result.success?'服务已连接':'服务启动中';}catch{$('service-status').textContent='服务启动中';}}
-$('login-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;$('login-error').textContent='';try{await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:$('key').value.trim()})});$('key').value='';await enter();}catch(error){$('login-error').textContent=error.message;}finally{button.disabled=false;}});
-$('logout').addEventListener('click',async()=>{if(!confirmLeave())return;try{await api('/api/logout',{method:'POST'});clearDrafts();showLogin();}catch(error){toast(error.message,true);}});
+async function enter(epoch=sessionEpoch){await loadState();if(epoch!==sessionEpoch)return;$('login').hidden=true;$('workspace').hidden=false;view('upload');try{const result=await api('/heartbeat');if(epoch===sessionEpoch)$('service-status').textContent=result.success?'服务已连接':'服务启动中';}catch{if(epoch===sessionEpoch)$('service-status').textContent='服务启动中';}}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;const epoch=++sessionEpoch;button.disabled=true;$('login-error').textContent='';try{await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:$('key').value.trim()})});if(epoch!==sessionEpoch)return;$('key').value='';await enter(epoch);}catch(error){if(epoch===sessionEpoch&&error.name!=='AbortError')$('login-error').textContent=error.message;}finally{if(epoch===sessionEpoch)button.disabled=false;}});
+$('logout').addEventListener('click',async()=>{if(!confirmLeave())return;const epoch=sessionEpoch;try{await api('/api/logout',{method:'POST'});if(epoch!==sessionEpoch)return;clearDrafts();showLogin();}catch(error){if(epoch===sessionEpoch&&error.name!=='AbortError')toast(error.message,true);}});
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>view(button.dataset.view)));
 $('open-settings').addEventListener('click',()=>view('settings'));
 $('switch-provider').addEventListener('click',()=>editCurrentProfile());
@@ -321,17 +331,22 @@ for(const type of ['dragenter','dragover'])$('dropzone').addEventListener(type,e
 for(const type of ['dragleave','drop'])$('dropzone').addEventListener(type,e=>{e.preventDefault();$('dropzone').classList.remove('dragover');});
 $('dropzone').addEventListener('drop',e=>enqueue([...e.dataTransfer.files]));
 $('clear-queue').addEventListener('click',async()=>{await uploadChain;count=0;$('queue-count').textContent='0';$('queue').replaceChildren();const empty=document.createElement('div');empty.className='empty';empty.textContent='准备好了，等待你的下一份文件。';$('queue').append(empty);});
-async function loadHistory(){try{const data=await api('/api/history');$('history-list').replaceChildren();if(!data.items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='还没有上传记录。完成一次上传后，链接会出现在这里。';$('history-list').append(empty);}for(const entry of data.items){let name;try{name=decodeURIComponent(entry.url.split('/').pop().split('?')[0])||'上传文件';}catch{name='上传文件';}const item=row(name,`${new Date(entry.at).toLocaleString('zh-CN')} · ${entry.url}`);item.row.className='history-row';const button=document.createElement('button');button.className='text-button';button.textContent='复制链接';button.addEventListener('click',()=>copy(formatLinks([entry.url])));item.row.append(button);$('history-list').append(item.row);}}catch(error){toast(error.message,true);}}
-$('refresh-history').addEventListener('click',loadHistory);
-
-
 $('mobile-logout').addEventListener('click',()=>$('logout').click());
 $('dropzone').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('files').click();}});
 
 function fillProfiles(){const p=state.providers.find(p=>p.id===$('provider').value);$('profile').replaceChildren(new Option('新建配置',''));for(const profile of p?.profiles||[])$('profile').append(new Option(profile._configName,profile._configName));$('profile').value=p?.profiles?.[0]?._configName||'';$('profile-name').value=$('profile').value;updateApiAddress();}
 function updateApiAddress(){const q=new URLSearchParams({key:'你的APIKey',picbed:$('provider').value});if($('profile-name').value.trim())q.set('configName',$('profile-name').value.trim());$('api-address').textContent=`${location.origin}/upload?${q}`;const id=$('provider').value;const docs={github:'github',aws:'s3',local:'files#local',sftpplist:'files#sftp',webdavplist:'files#webdav',alistplist:'services#alist',aliyun:'services#aliyun',tcyun:'services#tcyun',qiniu:'services#qiniu',upyun:'services#upyun',imgur:'services#imgur',lskyplist:'services#lsky',piclist:'services#piclist-server',advancedplist:'services#advanced',smms:'services#smms'};$('provider-doc').href=`https://piclist.cn/providers/${docs[id]||''}`;$('profiles-doc').href=$('provider-doc').href;}
 $('profile').addEventListener('change',()=>{openProfile($('profile').value);});$('profile-name').addEventListener('input',updateApiAddress);$('copy-api').addEventListener('click',()=>copy($('api-address').textContent));
-function formatLinks(urls){return urls.map(url=>{const name=url.split('/').pop()?.split('?')[0]||'image';return state.preferences?.outputFormat==='markdown'?`![${name}](${url})`:state.preferences?.outputFormat==='HTML'?`<img src="${url.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}" alt="image">`:url;}).join('\n');}
+function formatLinks(urls, image=true, fileName){
+ const format=state?.preferences?.outputFormat;
+ const escapeHtml=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+ return urls.map(url=>{
+  const name=fileName||url.split('/').pop()?.split('?')[0]||'image';
+  if(format==='markdown')return `${image?'!':''}[${name.replace(/[\\[\]]/g,'\\$&')}](${url})`;
+  if(format==='HTML')return image?`<img src="${escapeHtml(url)}" alt="image">`:`<a href="${escapeHtml(url)}">${escapeHtml(name)}</a>`;
+  return url;
+ }).join('\n');
+}
 async function loadGlobalSettings(){
  const sequence=++settingsSequence;
  try{const data=await api('/api/settings?scope=global');if(sequence!==settingsSequence||activeView!=='preferences')return;globalRevision=data.revision;
@@ -381,4 +396,5 @@ $('reload-config').addEventListener('click',()=>{if(busy)return;if(configDirty&&
 $('format-config').addEventListener('click',()=>{try{$('config-json').value=JSON.stringify(JSON.parse($('config-json').value),null,2);}catch{toast('JSON 格式不正确',true);}});
 $('save-config').addEventListener('click',async()=>{if(busy)return;setBusy(true);const button=$('save-config');button.disabled=true;try{JSON.parse($('config-json').value);const data=await api('/api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('config-json').value,revision:configRevision})});configRevision=data.revision;configDirty=false;savedResult(data);$('config-result').textContent=`已保存；原配置备份：${data.backup}`;await loadState();if(!draftForms.has('global'))await loadGlobalSettings();toast(data.warning||'配置已保存，上传服务已重新加载',data.serviceReady===false);}catch(e){toast(e.message,true);}finally{setBusy(false);button.disabled=false;}});
 
-enter().catch(()=>showLogin());
+const initialEpoch=sessionEpoch;
+enter(initialEpoch).catch(()=>{if(initialEpoch===sessionEpoch)showLogin();});

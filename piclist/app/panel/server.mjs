@@ -1,14 +1,19 @@
 import http from 'node:http';
 import { timingSafeEqual, randomBytes } from 'node:crypto';
-import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Transform } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
-import { createGallery } from './gallery.mjs';
+import { finished, pipeline } from 'node:stream/promises';
+import { createUploadHistory } from './gallery.mjs';
+import { MAX_CLOUD_DOWNLOAD, MAX_CLOUD_FILE, MAX_UPLOAD_FILES } from './cloud-manager.mjs';
+import { cloudFailure } from './cloud-jobs.mjs';
 export { createConfigStore } from './config-store.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+const MAX_CLOUD_BODY = 1024 * 1024 * 1024;
 const equal = (a, b) => typeof a === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const profileError = (message, status = 400) => Object.assign(new Error(message), { status });
 export function saveNamedProfile(engine, input, values) {
@@ -70,34 +75,217 @@ export function normalizeField(field) {
   return result;
 }
 async function readJson(req) {
-  if (!req.headers['content-type']?.startsWith('application/json')) throw Object.assign(new Error('请使用 JSON 格式提交'), { status: 415 });
+  const contentType = req.headers['content-type'];
+  if (typeof contentType !== 'string') throw Object.assign(new Error('请使用 JSON 格式提交'), { status: 415 });
+  const [media, ...parameters] = contentType.split(';');
+  const parameter = /^\s*[!#$%&'*+\-.^_`|~0-9A-Za-z]+\s*=\s*(?:"(?:[^"\\]|\\.)*"|[!#$%&'*+\-.^_`|~0-9A-Za-z]+)\s*$/u;
+  if (media.trim().toLowerCase() !== 'application/json' || !parameters.every(value => parameter.test(value))) {
+    throw Object.assign(new Error('请使用 JSON 格式提交'), { status: 415 });
+  }
   let bytes = 0; const chunks = [];
   for await (const chunk of req) { bytes += chunk.length; if (bytes > 256 * 1024) throw Object.assign(new Error('配置内容过大'), { status: 413 }); chunks.push(chunk); }
   try { return JSON.parse(Buffer.concat(chunks).toString()); } catch { throw Object.assign(new Error('JSON 格式不正确'), { status: 400 }); }
 }
-async function atomicJson(file, data) {
-  const temp = file + '.tmp';
-  await writeFile(temp, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
-  await rename(temp, file);
+
+function multipartBoundary(contentType) {
+  if (typeof contentType !== 'string' || !/^multipart\/form-data\s*;/i.test(contentType)) {
+    throw Object.assign(new Error('请使用 multipart/form-data 上传'), { status: 415 });
+  }
+  const match = /(?:^|;)\s*boundary=(?:"([^"]{1,200})"|([^;\s]{1,200}))/i.exec(contentType);
+  if (!match) throw Object.assign(new Error('上传表单缺少分隔标识'), { status: 400 });
+  return match[1] || match[2];
 }
 
-export function createPanelServer({ key, dataDir, adapter, backendPort = 36678, lifecycle = {}, cloud }) {
+async function writeMultipart(stream, data) {
+  if (!data.length || stream.destroyed) return;
+  if (!stream.write(data)) {
+    await new Promise(resolve => {
+      const finish = () => { stream.off('drain', finish); stream.off('close', finish); resolve(); };
+      stream.once('drain', finish);
+      stream.once('close', finish);
+    });
+  }
+}
+
+async function closeWriteStream(stream, error) {
+  if (!stream) return;
+  if (!stream.destroyed) stream.destroy(error);
+  await finished(stream).catch(() => {});
+}
+
+function partDisposition(value) {
+  const name = /(?:^|;)\s*name="([^"]*)"/i.exec(value)?.[1];
+  const filename = /(?:^|;)\s*filename="([^"]*)"/i.exec(value)?.[1];
+  return { name, filename };
+}
+
+async function receiveMultipart(req, { boundary, directory, maxBytes = MAX_CLOUD_BODY, maxFieldBytes = 8192 }) {
+  const delimiter = Buffer.from('\r\n--' + boundary);
+  const initial = Buffer.from('--' + boundary);
+  let buffer = Buffer.alloc(0);
+  let total = 0;
+  let state = 'start';
+  let field = null;
+  let file = null;
+  const fields = {};
+  const files = [];
+  try {
+    for await (const chunk of req) {
+      total += chunk.length;
+      if (total > maxBytes) throw Object.assign(new Error('上传内容超过大小限制'), { status: 413 });
+      buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
+      for (;;) {
+        if (state === 'done') { buffer = Buffer.alloc(0); break; }
+        if (state === 'start') {
+          const at = buffer.indexOf(initial);
+          if (at < 0) {
+            if (buffer.length > initial.length + 4) throw Object.assign(new Error('上传表单格式不正确'), { status: 400 });
+            break;
+          }
+          buffer = buffer.subarray(at + initial.length);
+          if (buffer.length < 2) break;
+          if (buffer.subarray(0, 2).toString() === '--') { state = 'done'; continue; }
+          if (buffer.subarray(0, 2).toString() !== '\r\n') throw Object.assign(new Error('上传表单格式不正确'), { status: 400 });
+          buffer = buffer.subarray(2);
+          state = 'headers';
+          continue;
+        }
+        if (state === 'headers') {
+          const end = buffer.indexOf('\r\n\r\n');
+          if (end < 0) {
+            if (buffer.length > 16384) throw Object.assign(new Error('上传表单头信息过大'), { status: 413 });
+            break;
+          }
+          const lines = buffer.subarray(0, end).toString('utf8').split('\r\n');
+          buffer = buffer.subarray(end + 4);
+          const headers = {};
+          for (const line of lines) {
+            const separator = line.indexOf(':');
+            if (separator < 1) throw Object.assign(new Error('上传表单头信息无效'), { status: 400 });
+            headers[line.slice(0, separator).trim().toLowerCase()] = line.slice(separator + 1).trim();
+          }
+          const { name, filename } = partDisposition(headers['content-disposition'] || '');
+          if (!name) throw Object.assign(new Error('上传字段缺少名称'), { status: 400 });
+          if (filename === undefined) {
+            field = { name, chunks: [], bytes: 0 };
+            state = 'field';
+          } else {
+            if (name !== 'file' || files.length >= MAX_UPLOAD_FILES) throw Object.assign(new Error('上传文件数量超出限制'), { status: 400 });
+            const path = join(directory, `file-${files.length + 1}`);
+            const stream = createWriteStream(path, { mode: 0o600, flags: 'wx' });
+            file = { name, filename, type: headers['content-type'] || 'application/octet-stream', size: 0, stream, path };
+            files.push(file);
+            state = 'file';
+          }
+          continue;
+        }
+        if (state === 'field') {
+          const end = buffer.indexOf(delimiter);
+          if (end >= 0) {
+            const value = buffer.subarray(0, end);
+            field.bytes += value.length;
+            if (field.bytes > maxFieldBytes) throw Object.assign(new Error('上传字段内容过大'), { status: 413 });
+            field.chunks.push(value);
+            buffer = buffer.subarray(end + delimiter.length);
+            if (Object.hasOwn(fields, field.name)) throw Object.assign(new Error('上传字段重复'), { status: 400 });
+            fields[field.name] = Buffer.concat(field.chunks).toString('utf8');
+            field = null;
+            state = 'after';
+            continue;
+          }
+          const safe = buffer.length - delimiter.length + 1;
+          if (safe > 0) {
+            const value = buffer.subarray(0, safe);
+            field.bytes += value.length;
+            if (field.bytes > maxFieldBytes) throw Object.assign(new Error('上传字段内容过大'), { status: 413 });
+            field.chunks.push(value);
+            buffer = buffer.subarray(safe);
+          }
+          break;
+        }
+        if (state === 'file') {
+          const end = buffer.indexOf(delimiter);
+          if (end >= 0) {
+            const value = buffer.subarray(0, end);
+            file.size += value.length;
+            if (file.size > MAX_CLOUD_FILE) throw Object.assign(new Error('单个文件超过 100 MB 限制'), { status: 413 });
+            await writeMultipart(file.stream, value);
+            buffer = buffer.subarray(end + delimiter.length);
+            file.stream.end();
+            await finished(file.stream);
+            delete file.stream;
+            file = null;
+            state = 'after';
+            continue;
+          }
+          const safe = buffer.length - delimiter.length + 1;
+          if (safe > 0) {
+            const value = buffer.subarray(0, safe);
+            file.size += value.length;
+            if (file.size > MAX_CLOUD_FILE) throw Object.assign(new Error('单个文件超过 100 MB 限制'), { status: 413 });
+            await writeMultipart(file.stream, value);
+            buffer = buffer.subarray(safe);
+          }
+          break;
+        }
+        if (state === 'after') {
+          if (buffer.length < 2) break;
+          if (buffer.subarray(0, 2).toString() === '--') { state = 'done'; continue; }
+          if (buffer.subarray(0, 2).toString() !== '\r\n') throw Object.assign(new Error('上传表单格式不正确'), { status: 400 });
+          buffer = buffer.subarray(2);
+          state = 'headers';
+          continue;
+        }
+      }
+    }
+    if (state !== 'done') throw Object.assign(new Error('上传表单不完整'), { status: 400 });
+    if (!files.length) throw Object.assign(new Error('上传表单缺少文件'), { status: 400 });
+    for (const part of files) delete part.stream;
+    return { fields, files };
+  } catch (error) {
+    const closing = [];
+    for (const part of files) {
+      if (!part.stream) continue;
+      closing.push(closeWriteStream(part.stream, error));
+      delete part.stream;
+    }
+    await Promise.allSettled(closing);
+    throw error;
+  }
+}
+
+function queryItem(searchParams) {
+  return {
+    id: searchParams.get('item'),
+    path: searchParams.get('path'),
+    kind: searchParams.get('kind')
+  };
+}
+
+function safeContentType(value) {
+  return typeof value === 'string' && /^[\w!#$&^_.+-]+\/[\w!#$&^_.+-]+$/u.test(value)
+    ? value : 'application/octet-stream';
+}
+
+function contentDisposition(name) {
+  const clean = typeof name === 'string' ? name.replace(/[^\w.\- ()\u0080-\uffff]/gu, '_').slice(0, 180) : 'download';
+  return `attachment; filename="${clean.replace(/[^\x20-\x7e]|["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(clean)}`;
+}
+export function createPanelServer({
+  key, dataDir, adapter, backendPort = 36678, lifecycle = {}, cloud, cloudManager,
+  capturesUploads = false, uploadTempDir = tmpdir()
+}) {
   if (!key || key.length < 16) throw new Error('PICLIST_KEY is missing or too short');
   const sessions = new Map(), attempts = new Map();
-  const historyFile = join(dataDir, 'fnos-upload-history.json');
-  let historyQueue = Promise.resolve();
-  const readHistory = async () => { try { return JSON.parse(await readFile(historyFile, 'utf8')); } catch (error) { if (error.code === 'ENOENT') return []; throw error; } };
-  const gallery = createGallery({ dataDir, cloud, readHistory: async () => {
-    await historyQueue.catch(() => {});
-    return readHistory();
-  } });
-  function record(urls) {
-    historyQueue = historyQueue.catch(() => {}).then(async () => {
-      await mkdir(dataDir, { recursive: true });
-      const previous = await readHistory();
-      await atomicJson(historyFile, [...urls.map(url => ({ url, at: new Date().toISOString() })), ...previous].slice(0, 200));
-    });
-    return historyQueue;
+  const history = createUploadHistory({ dataDir, cloud });
+  const uploadCleanups = new Set();
+  function cleanupUpload(directory, jobId) {
+    const cleanup = cloudManager.jobs.wait(jobId)
+      .catch(() => {})
+      .finally(() => rm(directory, { recursive: true, force: true }))
+      .finally(() => uploadCleanups.delete(cleanup));
+    uploadCleanups.add(cleanup);
+    return cleanup;
   }
   function session(req) {
     const token = /(?:^|;\s*)piclist_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
@@ -133,9 +321,12 @@ export function createPanelServer({ key, dataDir, adapter, backendPort = 36678, 
       incoming.on('end', async () => {
         if (bytes > 2 * 1024 * 1024) { finishUpload(); return json(res, 502, { error: '服务响应过大' }); }
         const body = Buffer.concat(chunks);
-        if (url.pathname === '/upload') {
-          try { const result = JSON.parse(body); if (result.success && Array.isArray(result.result)) await record(result.result.filter(v => typeof v === 'string')); }
-          catch { /* A history write must not turn an already completed upload into a failure. */ }
+        // Managed Core sends primary and backup metadata through IPC before responding.
+        if (isUpload && !capturesUploads) {
+          try {
+            const result = JSON.parse(body);
+            if (result.success && Array.isArray(result.result)) await history.record(result.result.map(url => ({ url })));
+          } catch { /* A history write must not turn an already completed upload into a failure. */ }
         }
         finishUpload();
         if (!res.headersSent) { res.writeHead(incoming.statusCode, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(body); }
@@ -150,12 +341,14 @@ export function createPanelServer({ key, dataDir, adapter, backendPort = 36678, 
     req.pipe(limit).pipe(upstream);
   }
   const server = http.createServer(async (req, res) => {
+    let cloudRequest = false;
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: http: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     try {
       const url = new URL(req.url, 'http://localhost');
+      cloudRequest = url.pathname.startsWith('/api/cloud/');
       if (url.pathname === '/upload' || url.pathname === '/heartbeat') {
         // Obsidian's remote uploader uses browser fetch from its app origin.
         // Limit CORS to the upload/heartbeat API; upload still requires its API key.
@@ -211,14 +404,143 @@ export function createPanelServer({ key, dataDir, adapter, backendPort = 36678, 
         };
         const managementMethod = managementRoutes[`${req.method} ${url.pathname}`];
         if (managementMethod) return json(res, 200, await adapter[managementMethod](req.method === 'GET' ? Object.fromEntries(url.searchParams) : await readJson(req)));
-        if (url.pathname === '/api/history' && req.method === 'GET') { await historyQueue.catch(() => {}); return json(res, 200, { items: await readHistory() }); }
-        if (url.pathname === '/api/gallery' && req.method === 'GET') return json(res, 200, { items: await gallery.list() });
-        if (url.pathname === '/api/gallery' && req.method === 'DELETE') {
-          const input = await readJson(req);
-          return json(res, 200, await gallery.remove(input?.id));
+        if (url.pathname.startsWith('/api/cloud/')) {
+          if (!cloudManager) return json(res, 503, { error: '云端管理暂不可用' });
+          if (url.pathname === '/api/cloud/profiles' && req.method === 'GET') {
+            const id = url.searchParams.get('id');
+            return json(res, 200, id ? await cloudManager.getProfile(id) : await cloudManager.listProfiles());
+          }
+          if (url.pathname === '/api/cloud/profiles' && req.method === 'POST') {
+            const input = await readJson(req);
+            if (input?.action === 'duplicate') {
+              const { action, ...values } = input;
+              return json(res, 201, await cloudManager.duplicateProfile(values));
+            }
+            return json(res, 201, await cloudManager.createProfile(input));
+          }
+          if (url.pathname === '/api/cloud/profiles' && req.method === 'PUT') {
+            return json(res, 200, await cloudManager.updateProfile(await readJson(req)));
+          }
+          if (url.pathname === '/api/cloud/profiles' && req.method === 'DELETE') {
+            return json(res, 200, await cloudManager.removeProfile(await readJson(req)));
+          }
+          if (url.pathname === '/api/cloud/import' && req.method === 'POST') {
+            return json(res, 201, await cloudManager.importProfile(await readJson(req)));
+          }
+          if (url.pathname === '/api/cloud/test' && req.method === 'POST') {
+            return json(res, 200, await cloudManager.test(await readJson(req)));
+          }
+          if (url.pathname === '/api/cloud/capabilities' && req.method === 'GET') {
+            return json(res, 200, await cloudManager.capabilities(url.searchParams.get('id')));
+          }
+          if (url.pathname === '/api/cloud/list' && req.method === 'GET') {
+            const query = Object.fromEntries(url.searchParams);
+            return json(res, 200, await cloudManager.list(query));
+          }
+          if (url.pathname === '/api/cloud/upload' && req.method === 'POST') {
+            const length = Number(req.headers['content-length']);
+            if (Number.isFinite(length) && length > MAX_CLOUD_BODY) return json(res, 413, { error: '上传请求超过大小限制' });
+            const directory = await mkdtemp(join(uploadTempDir, 'piclist-cloud-upload-'));
+            try {
+              const { fields, files } = await receiveMultipart(req, {
+                boundary: multipartBoundary(req.headers['content-type']), directory
+              });
+              const job = await cloudManager.uploadJob({
+                id: fields.profileId,
+                revision: fields.revision || undefined,
+                prefix: fields.prefix || '',
+                files: files.map(file => ({
+                  name: file.filename,
+                  size: file.size,
+                  open: () => createReadStream(file.path)
+                }))
+              });
+              cleanupUpload(directory, job.id);
+              return json(res, 202, job);
+            } catch (error) {
+              await rm(directory, { recursive: true, force: true }).catch(() => {});
+              throw error;
+            }
+          }
+          if (url.pathname === '/api/cloud/download' && req.method === 'GET') {
+            const controller = new AbortController();
+            res.once('close', () => controller.abort());
+            const hasRetry = url.searchParams.has('retryJobId');
+            const retryJobId = url.searchParams.get('retryJobId');
+            if (hasRetry && !retryJobId) {
+              throw Object.assign(new Error('retryJobId 不能为空'), { status: 400 });
+            }
+            if (hasRetry && ['id', 'item', 'path', 'kind'].some(name => url.searchParams.has(name))) {
+              throw Object.assign(new Error('retryJobId 不能与下载对象参数同时使用'), { status: 400 });
+            }
+            const send = async (result, jobId, path, signal) => {
+              if (signal.aborted) throw Object.assign(new Error('下载已取消'), { name: 'AbortError' });
+              res.writeHead(200, {
+                'Content-Type': safeContentType(result.type),
+                ...(Number.isSafeInteger(result.length) && result.length >= 0 && result.length <= MAX_CLOUD_DOWNLOAD ? { 'Content-Length': result.length } : {}),
+                'Content-Disposition': contentDisposition(path?.split('/').at(-1)),
+                'Content-Security-Policy': "default-src 'none'; sandbox",
+                'Cache-Control': 'no-store',
+                'X-Content-Type-Options': 'nosniff',
+                'X-PicList-Job-Id': jobId
+              });
+              await pipeline(result.stream, res);
+            };
+            return await cloudManager.downloadJob(hasRetry
+              ? { retryJobId, signal: controller.signal }
+              : { id: url.searchParams.get('id'), item: queryItem(url.searchParams), signal: controller.signal }, send);
+          }
+          if (url.pathname === '/api/cloud/preview' && req.method === 'GET') {
+            if (url.searchParams.has('retryJobId')) {
+              throw Object.assign(new Error('预览不支持 retryJobId'), { status: 400 });
+            }
+            const controller = new AbortController();
+            res.once('close', () => controller.abort());
+            const item = queryItem(url.searchParams);
+            const result = await cloudManager.preview({ id: url.searchParams.get('id'), item, signal: controller.signal });
+            if (result.url) {
+              res.writeHead(302, { Location: result.url, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+              return res.end();
+            }
+            res.writeHead(200, {
+              'Content-Type': safeContentType(result.type),
+              ...(Number.isSafeInteger(result.length) && result.length >= 0 ? { 'Content-Length': result.length } : {}),
+              'Content-Security-Policy': "default-src 'none'; sandbox",
+              'Cache-Control': 'no-store',
+              'X-Content-Type-Options': 'nosniff'
+            });
+            return await pipeline(result.stream, res).catch(error => {
+              controller.abort();
+              if (!res.headersSent) throw error;
+              res.destroy();
+            });
+          }
+          if (url.pathname === '/api/cloud/item' && req.method === 'POST') {
+            return json(res, 202, await cloudManager.itemJob(await readJson(req)));
+          }
+          if (url.pathname === '/api/cloud/jobs' && req.method === 'GET') {
+            const id = url.searchParams.get('id');
+            return json(res, 200, id ? cloudManager.jobs.get(id) : { jobs: cloudManager.jobs.list(url.searchParams.get('profileId')) });
+          }
+          if (url.pathname === '/api/cloud/jobs' && req.method === 'POST') {
+            const input = await readJson(req);
+            if (input?.action === 'cancel') return json(res, 200, cloudManager.cancelJob(input.id));
+            if (input?.action === 'retry') return json(res, 202, await cloudManager.retryJob(input.id));
+            throw Object.assign(new Error('请选择有效的任务操作'), { status: 400 });
+          }
+          return json(res, 404, { error: '云端接口不存在' });
         }
-        if (url.pathname === '/api/gallery/preview' && req.method === 'GET') {
-          const preview = await gallery.preview(url.searchParams.get('id'));
+        if (url.pathname === '/api/history' && req.method === 'GET') {
+          return json(res, 200, await history.list(Object.fromEntries(url.searchParams)));
+        }
+        const historyRoute = url.pathname === '/api/history' || url.pathname === '/api/gallery';
+        if (url.pathname === '/api/gallery' && req.method === 'GET') return json(res, 200, { items: await history.listImages() });
+        if (historyRoute && req.method === 'DELETE') {
+          const input = await readJson(req);
+          return json(res, 200, await history.remove(input?.id));
+        }
+        if (['/api/history/preview', '/api/gallery/preview'].includes(url.pathname) && req.method === 'GET') {
+          const preview = await history.preview(url.searchParams.get('id'));
           if (preview.url) {
             res.writeHead(302, { Location: preview.url });
             return res.end();
@@ -231,7 +553,7 @@ export function createPanelServer({ key, dataDir, adapter, backendPort = 36678, 
         return json(res, 404, { error: '接口不存在' });
       }
       if (url.pathname === '/favicon.ico' && req.method === 'GET') { res.writeHead(204); return res.end(); }
-      const files = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/forms.js': ['forms.js', 'text/javascript'], '/management.js': ['management.js', 'text/javascript'], '/gallery.js': ['gallery.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
+      const files = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/cloud.js': ['cloud.js', 'text/javascript'], '/forms.js': ['forms.js', 'text/javascript'], '/management.js': ['management.js', 'text/javascript'], '/gallery.js': ['gallery.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
       for (const name of ['local', 'github', 'aliyun', 'tcyun', 'qiniu', 'upyun', 'aws-s3-plist', 'imgur', 'smms', 'sftpplist', 'webdavplist']) files[`/logos/${name}.webp`] = [`logos/${name}.webp`, 'image/webp'];
       for (const [name, type] of [['piclist.png', 'image/png'], ['alistplist.svg', 'image/svg+xml'], ['lskyplist.ico', 'image/vnd.microsoft.icon']]) files[`/logos/${name}`] = [`logos/${name}`, type];
       const file = files[url.pathname];
@@ -239,12 +561,18 @@ export function createPanelServer({ key, dataDir, adapter, backendPort = 36678, 
       const body = await readFile(join(ROOT, file[0]));
       res.writeHead(200, { 'Content-Type': `${file[1]}; charset=utf-8` }); res.end(body);
     } catch (error) {
-      if (!error.status) console.error('Panel request failed:', error);
+      if (cloudRequest && [401, 403, 405, 408, 504].includes(error.status)) {
+        error = cloudFailure(error);
+      }
+      if (!error.status && !req.aborted && error.code !== 'ECONNRESET') console.error('Panel request failed:', error);
       if (!res.headersSent) json(res, error.status || 500, { error: error.status ? error.message : '操作失败，请检查服务日志和配置',
         ...(typeof error.serviceReady === 'boolean' ? { serviceReady: error.serviceReady, configurationRestored: error.configurationRestored, backup: error.backup } : {}) });
     }
   });
-  server.recordGalleryUploads = gallery.record;
+  server.recordGalleryUploads = history.record;
+  server.drainCloudUploads = async () => {
+    while (uploadCleanups.size) await Promise.allSettled([...uploadCleanups]);
+  };
   return server;
 }
 

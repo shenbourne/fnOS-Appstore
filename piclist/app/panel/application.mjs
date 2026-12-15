@@ -8,6 +8,12 @@ import { createScriptManager } from './scripts.mjs';
 import { createCatalog } from './catalog.mjs';
 import { readFavorites } from './favorites.mjs';
 import { createCloudGallery } from './gallery-cloud.mjs';
+import { createCloudConfig } from './cloud-config.mjs';
+import { createCloudAdapters } from './cloud-adapter.mjs';
+import { createWebdavAdapter } from './cloud-webdav.mjs';
+import { createSftpAdapter } from './cloud-sftp.mjs';
+import { createCloudJobs } from './cloud-jobs.mjs';
+import { createCloudManager } from './cloud-manager.mjs';
 
 function replaceConfig(config, updated) {
   if (config === updated) return;
@@ -131,7 +137,7 @@ export async function startApplication({ key, createPanelServer }) {
       child.on('message', async message => {
         if (typeof message?.galleryRecord !== 'string' || !Array.isArray(message.entries)) return;
         try { await server.recordGalleryUploads(message.entries); }
-        catch (error) { console.error('PicList gallery write failed:', error.code || error.name); }
+        catch (error) { console.error('PicList upload history write failed:', error.code || error.name); }
         if (child.connected) child.send({ galleryRecorded: message.galleryRecord }, () => {});
       });
       return child;
@@ -147,16 +153,25 @@ export async function startApplication({ key, createPanelServer }) {
     }, { restart: false });
   } catch (error) { console.error('Initial Core discovery failed; management recovery remains available:', error.message); }
   const adapter = createManagementAdapter({ store, configPath, dataDir, controller });
-  server = createPanelServer({ key, dataDir, adapter, backendPort, lifecycle: controller.lifecycle, cloud: createCloudGallery(store) });
+  const cloudConfig = createCloudConfig({ dataDir, uploadStore: store });
+  const cloudJobs = await createCloudJobs({ dataDir });
+  const cloudManager = createCloudManager({
+    configs: cloudConfig,
+    adapters: createCloudAdapters({ webdavplist: createWebdavAdapter(), sftpplist: createSftpAdapter() }),
+    jobs: cloudJobs
+  });
+  server = createPanelServer({ key, dataDir, adapter, backendPort, lifecycle: controller.lifecycle, cloud: createCloudGallery(store), cloudManager, capturesUploads: true });
   controller.start().catch(error => console.error('Upload service not ready:', error.message));
   server.on('error', async () => { await controller.close(); process.exit(1); });
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, async () => {
     server.close();
     const timer = setTimeout(() => process.exit(0), 8000);
     timer.unref();
+    await cloudJobs.close().catch(error => console.error('Cloud job shutdown failed:', error.message));
+    await server.drainCloudUploads?.().catch(error => console.error('Cloud upload cleanup failed:', error.message));
     await controller.close();
     process.exit(0);
   });
   server.listen(Number(process.env.PORT || 36677), '0.0.0.0', () => console.log('PicList management panel listening'));
-  return { server, adapter, controller };
+  return { server, adapter, controller, cloudConfig, cloudManager, cloudJobs };
 }

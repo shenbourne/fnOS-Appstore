@@ -9,7 +9,7 @@
   "apps": {
     "piclist": {
       "display_name": "PicList",
-      "desc": "PicList 图床工作台：上传文件、查看图片相册、删除受支持图床的云端图片，支持分层设置、插件和脚本管理。安装和设置中可自定义 HTTP 访问端口，升级保留原 API Key 和数据。",
+      "desc": "PicList 图床工作台：上传文件、查看上传记录、管理云端相册，支持分层设置、插件和脚本管理。Docker 部署，升级保留原 API Key 和数据。",
       "platform": [
         "all"
       ],
@@ -29,6 +29,17 @@
       "is_docker": true,
       "service_port": "36677",
       "releases": {
+        "1.5.0": {
+          "changelog": "新增统一上传记录与独立云端相册，支持 S3、GitHub、本地、WebDAV、SFTP 文件管理；升级保留原 API Key、配置和数据。",
+          "updated_at": "2026-12-15T09:04:47+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/piclist-1.5.0.fpk",
+              "sha256": "b91094bc1343ad5c24d9d77dde0af8a95a91498bfa9a91b589659fb281e25df9",
+              "size": 316673
+            }
+          }
+        },
         "1.4.1": {
           "changelog": "支持在安装、升级和应用设置中自定义 HTTP 访问端口，默认 36677，桌面入口和密钥说明随端口更新。",
           "updated_at": "2026-12-13T22:05:00+08:00",

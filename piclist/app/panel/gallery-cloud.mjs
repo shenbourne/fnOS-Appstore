@@ -38,16 +38,16 @@ function currentProfile(config, { provider, profileId, target }) {
   return profile;
 }
 
-function createS3(profile) {
-  const sdk = coreDependency('@aws-sdk/client-s3');
-  const { accessKeyID, secretAccessKey, endpoint, region, pathStyleAccess } = profile;
+export function createS3(profile, dependency = coreDependency) {
+  const sdk = dependency('@aws-sdk/client-s3');
+  const { accessKeyID, secretAccessKey, sessionToken, endpoint, region, pathStyleAccess } = profile;
   if (!accessKeyID || !secretAccessKey) throw problem('原图床配置缺少 S3 访问凭据', 409);
   const secure = !endpoint || new URL(endpoint).protocol === 'https:';
-  const { NodeHttpHandler } = coreDependency('@smithy/node-http-handler');
+  const { NodeHttpHandler } = dependency('@smithy/node-http-handler');
   const agentOptions = { keepAlive: true, rejectUnauthorized: !!profile.rejectUnauthorized };
   let requestHandler;
   if (profile.proxy?.trim()) {
-    const { HttpProxyAgent, HttpsProxyAgent } = coreDependency('hpagent');
+    const { HttpProxyAgent, HttpsProxyAgent } = dependency('hpagent');
     const proxy = profile.proxy.includes('://') ? profile.proxy : `http://${profile.proxy}`;
     const agent = secure ? new HttpsProxyAgent({ ...agentOptions, proxy }) : new HttpProxyAgent({ ...agentOptions, proxy });
     requestHandler = new NodeHttpHandler(secure ? { httpsAgent: agent } : { httpAgent: agent });
@@ -56,12 +56,12 @@ function createS3(profile) {
   }
   const client = new sdk.S3Client({
     region: region || 'auto', endpoint: endpoint || undefined, forcePathStyle: !!pathStyleAccess,
-    credentials: { accessKeyId: accessKeyID, secretAccessKey }, requestHandler
+    credentials: { accessKeyId: accessKeyID, secretAccessKey, ...(sessionToken ? { sessionToken } : {}) }, requestHandler
   });
   return { sdk, client };
 }
 
-function s3Object(remote) {
+export function s3Object(remote) {
   return {
     Bucket: remote.target.bucketName, Key: remote.key,
     ...(remote.versionId ? { VersionId: remote.versionId } : {})

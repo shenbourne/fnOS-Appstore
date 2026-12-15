@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createPanelServer } from '../piclist/app/panel/server.mjs';
@@ -166,4 +167,38 @@ test('upload query reaches upstream unchanged and configuration APIs require a s
   assert.equal((await fetch(base+'/upload?'+query,{method:'POST',body:'file'})).status,200);
   assert.equal(received.searchParams.get('configName'),'笔记 & Blog');assert.equal(received.searchParams.get('picbed'),'local');
  } finally {await new Promise(r=>server.close(r));await new Promise(r=>upstream.close(r));await rm(dir,{recursive:true,force:true});}
+});
+
+
+test('proxy-only uploader retains 205 successful uploads in the authenticated history API', async t => {
+ const dir = await mkdtemp(join(tmpdir(), 'piclist-proxy-history-'));
+ const key = 'Example_Key_123456789';
+ let upload = 0;
+ const backend = createServer((req, res) => {
+  req.resume();
+  req.on('end', () => res.end(JSON.stringify({ success: true, result: [`https://example.test/files/${++upload}.txt`] })));
+ });
+ await new Promise(resolve => backend.listen(0, '127.0.0.1', resolve));
+ const server = createPanelServer({ key, dataDir: dir, backendPort: backend.address().port, adapter: {} });
+ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+ t.after(async () => {
+  await Promise.all([server, backend].map(http => new Promise(resolve => http.close(resolve))));
+  await rm(dir, { recursive: true, force: true });
+ });
+ const base = `http://127.0.0.1:${server.address().port}`;
+ for (let index = 0; index < 205; index++) {
+  const response = await fetch(base + '/upload?key=' + key, { method: 'POST', body: '{}' });
+  assert.equal(response.status, 200);
+  await response.json();
+ }
+ assert.equal((await fetch(base + '/api/history')).status, 401);
+ const login = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) });
+ const cookie = login.headers.get('set-cookie').split(';')[0];
+ const page = url => fetch(base + url, { headers: { cookie } }).then(response => response.json());
+ const recent = await page('/api/history?limit=2');
+ assert.equal(recent.total ?? recent.items.length, 205);
+ assert.equal(recent.items.length, 2);
+ assert.equal(recent.items[0].name, '205.txt');
+ const older = await page('/api/history?limit=2&cursor=' + encodeURIComponent(recent.nextCursor));
+ assert.deepEqual(older.items.map(item => item.name), ['203.txt', '202.txt']);
 });
