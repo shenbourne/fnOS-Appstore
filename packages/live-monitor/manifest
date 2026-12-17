@@ -1,5 +1,5 @@
 appname=live-monitor
-version=1.0.0
+version=1.1.0
 display_name=直播监控
 desc=监控哔哩哔哩、虎牙、斗鱼和抖音直播状态，支持开播推送与历史查询。
 platform=all
@@ -9,7 +9,7 @@ distributor=shenbourne
 service_port=8089
 checkport=true
 ctl_stop=true
-changelog=首次发布 fnOS 安装包，使用 Docker Hub 1.0.0 镜像（源提交 3761ce7）。
+changelog=启用方案 A「信号播放核」品牌标志和透明圆角图标，支持统一设置检测间隔和超时，显示下播时间，点击上次检测时间可手动刷新，修复 Docker 多架构构建。
 desktop_uidir=ui
 desktop_applaunchname=live-monitor.main
 disable_authorization_path=true

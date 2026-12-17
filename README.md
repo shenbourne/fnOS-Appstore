@@ -4,13 +4,15 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 ## Live-Monitor
 
-直播监控 `1.0.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.0.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.0.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+直播监控 `1.1.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.1.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.1.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+
+`1.1.0` 启用方案 A「信号播放核」品牌标志和透明圆角图标，支持统一设置检测间隔和超时，显示下播时间，点击上次检测时间可手动刷新，并修复 Docker 多架构构建。
 
 安装向导可填写镜像地址和可选的访问密码。启动后从飞牛桌面打开「直播监控」，或访问 `http://飞牛IP:8089`。容器监听 `8080`，SQLite 数据库和加密密钥存放在 `${TRIM_PKGVAR}/data`，升级前请备份该目录。
 
-默认镜像为 Docker Hub `shenbourne/live-monitor:1.0.0`，固定多架构 OCI 索引 `sha256:04b4d3504491d350231359c37ac939b5a603ce265c972cad281b13c1100bdb96`，支持 Linux amd64 和 arm64。镜像对应上游提交 `3761ce7`，不含 `b794052` 的功能改动。[`b794052` 的 Actions #3](https://github.com/shenbourne/Live-Monitor/actions/runs/50022227188) 通过测试，`build-and-push` 步骤被跳过。
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.1.0`，固定多架构 OCI 索引 `sha256:491a7b6468237a4218b6170d8ec1078de57db8c4f14df0ffe6dd20e1c65a8f76`，支持 Linux amd64 和 arm64。镜像对应上游提交 `40b04845ed26b745cc9a31ec2b095d5678307255`，[上游构建记录](https://github.com/shenbourne/Live-Monitor/actions/runs/50047829015)显示测试与镜像发布均已通过。
 
-打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`，再将产物保存为 `packages/live-monitor-1.0.0.fpk`。
+打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`，再将产物保存为 `packages/live-monitor-1.1.0.fpk`。
 
 ## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 
