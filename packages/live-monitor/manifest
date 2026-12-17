@@ -1,5 +1,5 @@
 appname=live-monitor
-version=1.1.0
+version=1.1.1
 display_name=直播监控
 desc=监控哔哩哔哩、虎牙、斗鱼和抖音直播状态，支持开播推送与历史查询。
 platform=all
@@ -9,7 +9,7 @@ distributor=shenbourne
 service_port=8089
 checkport=true
 ctl_stop=true
-changelog=启用方案 A「信号播放核」品牌标志和透明圆角图标，支持统一设置检测间隔和超时，显示下播时间，点击上次检测时间可手动刷新，修复 Docker 多架构构建。
+changelog=修复 fnOS 安装时创建数据目录失败（code 10237）。使用 Docker 命名卷 fnos-live-monitor-data 持久化数据，沿用镜像内置的非 root 用户权限，继续使用 1.1.0 多架构镜像。
 desktop_uidir=ui
 desktop_applaunchname=live-monitor.main
 disable_authorization_path=true

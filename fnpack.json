@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.1.1": {
+          "changelog": "修复 fnOS 安装时创建数据目录失败（code 10237）。使用 Docker 命名卷 fnos-live-monitor-data 持久化数据，沿用镜像内置的非 root 用户权限，继续使用 1.1.0 多架构镜像。",
+          "updated_at": "2026-12-17T21:48:16+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.1.1.fpk",
+              "sha256": "63f00d860505898f0678d20eb7c73f5952c92b6f8260ffa5df87e7a052d50cb0",
+              "size": 93114
+            }
+          }
+        },
         "1.1.0": {
           "changelog": "启用方案 A「信号播放核」品牌标志和透明圆角图标，支持统一设置检测间隔和超时，显示下播时间，点击上次检测时间可手动刷新，修复 Docker 多架构构建。",
           "updated_at": "2026-12-17T20:41:19+08:00",
