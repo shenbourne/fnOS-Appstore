@@ -4,7 +4,7 @@
     "name": "shenbourne 的 fnOS 应用源",
     "author": "shenbourne",
     "homepage": "https://github.com/shenbourne/fnOS-Appstore",
-    "description": "飞牛 fnOS 第三方应用打包源：PicList 图床工作台、ToolNest 开发者工具箱、MinerU 文档解析、PostgreSQL + pgAdmin。"
+    "description": "飞牛 fnOS 第三方应用打包源：PicList 图床工作台、ToolNest 开发者工具箱、MinerU 文档解析、PostgreSQL + pgAdmin、Live-Monitor 直播监控。"
   },
   "apps": {
     "piclist": {
@@ -118,6 +118,40 @@
               "download_url": "packages/mineru-1.0.0.fpk",
               "sha256": "193fcf7d6dd6b771fa0b61456f742614d1e88ba8701f6b988d3af62813f229f1",
               "size": 21406
+            }
+          }
+        }
+      }
+    },
+    "live-monitor": {
+      "display_name": "直播监控",
+      "desc": "Live-Monitor 直播监控，支持哔哩哔哩、虎牙、斗鱼和抖音直播状态监控、开播推送与历史查询。",
+      "platform": [
+        "all"
+      ],
+      "categories": [
+        "生活服务"
+      ],
+      "icon_url": "packages/live-monitor/ICON_256.PNG",
+      "readme_url": "https://github.com/shenbourne/fnOS-Appstore/blob/main/README.md#live-monitor",
+      "bug_report_url": "https://github.com/shenbourne/fnOS-Appstore/issues",
+      "maintainer": "shenbourne",
+      "maintainer_url": "https://github.com/shenbourne/Live-Monitor",
+      "distributor": "shenbourne",
+      "distributor_url": "https://github.com/shenbourne/fnOS-Appstore",
+      "run_as": "package",
+      "install_type": "",
+      "is_docker": true,
+      "service_port": "8089",
+      "releases": {
+        "1.0.0": {
+          "changelog": "首次发布 fnOS 安装包。使用 Docker Hub 1.0.0 多架构镜像（源提交 3761ce7），不含 b794052 的功能改动。b794052 的 GitHub Actions #3 跳过镜像构建和发布。",
+          "updated_at": "2026-12-17T18:36:33+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.0.0.fpk",
+              "sha256": "5b64fe440b03598152d62693d3ea7bb163311f0762579682df3e795b29049a27",
+              "size": 18192
             }
           }
         }

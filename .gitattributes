@@ -23,3 +23,10 @@ toolnest/wizard/* text eol=lf
 toolnest/config/* text eol=lf
 toolnest/app/docker/* text eol=lf
 toolnest/app/ui/config text eol=lf
+
+packages/live-monitor/manifest text eol=lf
+packages/live-monitor/cmd/* text eol=lf
+packages/live-monitor/wizard/* text eol=lf
+packages/live-monitor/config/* text eol=lf
+packages/live-monitor/app/docker/* text eol=lf
+packages/live-monitor/app/ui/config text eol=lf

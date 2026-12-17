@@ -1,12 +1,26 @@
-# PostgreSQL + pgAdmin 飞牛 fnOS 应用包
+# 飞牛 fnOS 第三方应用包
+
+FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/fnpack.json)。
+
+## Live-Monitor
+
+直播监控 `1.0.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.0.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.0.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+
+安装向导可填写镜像地址和可选的访问密码。启动后从飞牛桌面打开「直播监控」，或访问 `http://飞牛IP:8089`。容器监听 `8080`，SQLite 数据库和加密密钥存放在 `${TRIM_PKGVAR}/data`，升级前请备份该目录。
+
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.0.0`，固定多架构 OCI 索引 `sha256:04b4d3504491d350231359c37ac939b5a603ce265c972cad281b13c1100bdb96`，支持 Linux amd64 和 arm64。镜像对应上游提交 `3761ce7`，不含 `b794052` 的功能改动。[`b794052` 的 Actions #3](https://github.com/shenbourne/Live-Monitor/actions/runs/50022227188) 通过测试，`build-and-push` 步骤被跳过。
+
+打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`，再将产物保存为 `packages/live-monitor-1.0.0.fpk`。
+
+## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 
 基于官方 `postgres:17-alpine` 与 `dpage/pgadmin4` 镜像的 fnOS `.fpk` 应用包，一个包同时包含数据库和可视化管理面板。
 
-## 产物
+### 产物
 
 - `postgres/postgres.fpk` — 可直接在飞牛应用中心「手动安装」上传安装
 
-## 安装方式
+### 安装方式
 
 1. 将 `postgres.fpk` 上传到飞牛 NAS 任意目录
 2. 打开「应用中心」→ 右上角「手动安装」
@@ -15,13 +29,13 @@
    - pgAdmin 登录邮箱（默认 admin@fnos.local）与密码
 4. 安装完成后两个容器自动启动（pgAdmin 等数据库健康检查通过后启动）
 
-## 初始密码与配置修改
+### 初始密码与配置修改
 
 - 安装完成后，所有账号信息（含自动生成的随机密码）保存在**文件管理器 → 共享文件夹「postgres」→ `初始密码.txt`** 中，查看后可删除
 - 在应用中心的应用「设置」中可随时修改：数据库超级用户密码、pgAdmin 登录密码（留空表示不修改，立即生效无需重启）
 - 修改数据库密码后，需在 pgAdmin 中重新输入新密码连接
 
-## 使用
+### 使用
 
 | 服务 | 地址 | 说明 |
 | --- | --- | --- |
@@ -30,7 +44,7 @@
 
 桌面上会出现「pgAdmin 管理面板」图标（仅管理员可见），点击在系统窗口内打开。
 
-## 包设计说明
+### 包设计说明
 
 | 项目 | 说明 |
 | --- | --- |
@@ -44,7 +58,7 @@
 | 状态检查 | `cmd/main` 同时检查 `postgres` 与 `postgres-pgadmin` 两个容器 |
 | 入口 | 桌面入口仅管理员可见（`allUsers=false` + `readonly`） |
 
-## 目录结构
+### 目录结构
 
 ```
 postgres/
@@ -69,7 +83,7 @@ postgres/
     └── config                    # 配置向导（修改密码，留空不修改）
 ```
 
-## 重新打包
+### 重新打包
 
 修改 `postgres/` 内文件后，在仓库根目录执行：
 
@@ -80,14 +94,14 @@ scripts/pack.sh 1.2.1     # 先更新版本号再打包（X.Y.Z 格式）
 
 产物输出到 `dist/postgres-<版本>.fpk`。`fnpack.exe` 放在仓库根目录即可（不入库）。
 
-## 版本发布流程
+### 版本发布流程
 
 1. 修改 `postgres/` 内对应文件（compose、向导、脚本等）
 2. `scripts/pack.sh X.Y.Z` 打包（自动更新 manifest 版本）
 3. `git add -A && git commit -m "release: X.Y.Z" && git tag vX.Y.Z`
 4. 将 `dist/postgres-X.Y.Z.fpk` 上传到飞牛 NAS 手动安装（或 attach 到 GitHub Release）
 
-## 升级注意事项
+### 升级注意事项
 
 - 升级 fpk 不会丢失数据库数据（数据在 `TRIM_PKGVAR`，卸载默认也保留）
 - 修改 `manifest` 的 `version`（X.Y.Z 格式）即可作为新版本升级包
