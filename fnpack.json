@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.2.1": {
+          "changelog": "抖音检测改为串行（并发 1，请求间随机等待 3–6 秒），首个风控错误触发冷却，手动批量认证遇风控即熔断。自动引导访客 ttwid 并通过 Set-Cookie 滚动维护。Web 和微信小程序明确提示平台风控受限，小程序支持快捷更新平台 Cookie。继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
+          "updated_at": "2026-12-19T02:11:57+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.2.1.fpk",
+              "sha256": "51686257045b1dde942effe6b6a1cf389820fac3daf4a7ba92bbfb23062ee654",
+              "size": 93264
+            }
+          }
+        },
         "1.2.0": {
           "changelog": "新增微信小程序 Bearer 会话鉴权和签名图片代理 /api/v1/proxy/image，继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
           "updated_at": "2026-12-18T23:51:52+08:00",

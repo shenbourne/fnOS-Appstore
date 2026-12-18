@@ -4,7 +4,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 ## Live-Monitor
 
-直播监控 `1.2.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.2.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.2.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+直播监控 `1.2.1` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.2.1.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.2.1.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+
+`1.2.1` 将抖音检测改为串行（并发 1，请求间随机等待 3–6 秒），首个风控错误触发冷却，手动批量认证遇风控即熔断。自动引导访客 `ttwid` 并通过 `Set-Cookie` 滚动维护。Web 和微信小程序明确提示平台风控受限，小程序支持快捷更新平台 Cookie。
 
 `1.2.0` 新增微信小程序 Bearer 会话鉴权和签名图片代理 `/api/v1/proxy/image`，继续使用 Docker 命名卷 `fnos-live-monitor-data` 持久化数据。
 
@@ -16,9 +18,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 从使用宿主机目录保存数据的旧版本升级时，旧数据不会自动迁移到新卷；请先备份数据库和加密密钥，再将两者一并迁移到新卷。
 
-默认镜像为 Docker Hub `shenbourne/live-monitor:1.2.0`，固定多架构 OCI 索引 `sha256:ddef79f674f62b96db75099a0661638ed8f03fcda5138ad8c4ba9a04b702f64f`，支持 Linux amd64 和 arm64。镜像对应上游标签 `v1.2.0`、提交 `ba7b7a10dad5687d44d41fb8c2f4fb579966074d`，[上游构建记录](https://github.com/shenbourne/Live-Monitor/actions/runs/50328916536)显示测试与镜像发布均已通过。
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.2.1`，固定多架构 OCI 索引 `sha256:567f0c9cc219017fcdd6afd9a13504fa9f40f7193fcff3c56e2674b2a6a5024f`，支持 Linux amd64 和 arm64。镜像对应上游标签 `v1.2.1`、提交 `e784f9309afbcaf86020caa650882feb48aa6b3f`，[上游构建记录](https://github.com/shenbourne/Live-Monitor/actions/runs/50355849949)显示测试与镜像发布均已通过。
 
-打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`，再将产物保存为 `packages/live-monitor-1.2.0.fpk`。
+打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.2.1.fpk`。
 
 ## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 
