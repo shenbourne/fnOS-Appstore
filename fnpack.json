@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.2.0": {
+          "changelog": "新增微信小程序 Bearer 会话鉴权和签名图片代理 /api/v1/proxy/image，继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
+          "updated_at": "2026-12-18T23:51:52+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.2.0.fpk",
+              "sha256": "1a8fe7b1503c3e8bf4249270c7d2723ef68bc296828e6f423361457a2ff39bcc",
+              "size": 93076
+            }
+          }
+        },
         "1.1.1": {
           "changelog": "修复 fnOS 安装时创建数据目录失败（code 10237）。使用 Docker 命名卷 fnos-live-monitor-data 持久化数据，沿用镜像内置的非 root 用户权限，继续使用 1.1.0 多架构镜像。",
           "updated_at": "2026-12-17T21:48:16+08:00",

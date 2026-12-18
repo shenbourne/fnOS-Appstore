@@ -6,7 +6,7 @@
         "type": "text",
         "field": "wizard_image_url",
         "label": "Docker 镜像地址",
-        "initValue": "shenbourne/live-monitor:1.1.0@sha256:491a7b6468237a4218b6170d8ec1078de57db8c4f14df0ffe6dd20e1c65a8f76",
+        "initValue": "shenbourne/live-monitor:1.2.0@sha256:ddef79f674f62b96db75099a0661638ed8f03fcda5138ad8c4ba9a04b702f64f",
         "rules": [
           { "required": true, "message": "请输入 Docker 镜像地址" }
         ]

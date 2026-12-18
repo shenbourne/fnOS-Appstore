@@ -4,7 +4,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 ## Live-Monitor
 
-直播监控 `1.1.1` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.1.1.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.1.1.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+直播监控 `1.2.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.2.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.2.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+
+`1.2.0` 新增微信小程序 Bearer 会话鉴权和签名图片代理 `/api/v1/proxy/image`，继续使用 Docker 命名卷 `fnos-live-monitor-data` 持久化数据。
 
 `1.1.1` 修复 fnOS 安装时创建数据目录失败（code 10237），改用 Docker 命名卷并沿用镜像内置的非 root 用户权限。
 
@@ -14,9 +16,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 从使用宿主机目录保存数据的旧版本升级时，旧数据不会自动迁移到新卷；请先备份数据库和加密密钥，再将两者一并迁移到新卷。
 
-默认镜像为 Docker Hub `shenbourne/live-monitor:1.1.0`，固定多架构 OCI 索引 `sha256:491a7b6468237a4218b6170d8ec1078de57db8c4f14df0ffe6dd20e1c65a8f76`，支持 Linux amd64 和 arm64。镜像对应上游提交 `40b04845ed26b745cc9a31ec2b095d5678307255`，[上游构建记录](https://github.com/shenbourne/Live-Monitor/actions/runs/50047829015)显示测试与镜像发布均已通过。
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.2.0`，固定多架构 OCI 索引 `sha256:ddef79f674f62b96db75099a0661638ed8f03fcda5138ad8c4ba9a04b702f64f`，支持 Linux amd64 和 arm64。镜像对应上游标签 `v1.2.0`、提交 `ba7b7a10dad5687d44d41fb8c2f4fb579966074d`，[上游构建记录](https://github.com/shenbourne/Live-Monitor/actions/runs/50328916536)显示测试与镜像发布均已通过。
 
-打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`，再将产物保存为 `packages/live-monitor-1.1.1.fpk`。
+打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`，再将产物保存为 `packages/live-monitor-1.2.0.fpk`。
 
 ## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 
