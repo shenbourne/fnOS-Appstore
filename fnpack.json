@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.2.2": {
+          "changelog": "修复直播间列表开播状态列固定宽度与垂直对齐问题，适配后端跨源 JSON 登录，新增浏览器扩展，并支持小程序与浏览器扩展双端一键粘贴和导出 lmcfg:// 连接配置。继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
+          "updated_at": "2026-12-20T00:26:26+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.2.2.fpk",
+              "sha256": "2cd9e9bdeaeb52cafb9282b2fec39d630e684fa16b72f56569f0ea8983a00f74",
+              "size": 93167
+            }
+          }
+        },
         "1.2.1": {
           "changelog": "抖音检测改为串行（并发 1，请求间随机等待 3–6 秒），首个风控错误触发冷却，手动批量认证遇风控即熔断。自动引导访客 ttwid 并通过 Set-Cookie 滚动维护。Web 和微信小程序明确提示平台风控受限，小程序支持快捷更新平台 Cookie。继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
           "updated_at": "2026-12-19T02:11:57+08:00",

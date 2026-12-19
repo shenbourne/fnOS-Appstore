@@ -1,5 +1,5 @@
 appname=live-monitor
-version=1.2.1
+version=1.2.2
 display_name=直播监控
 desc=监控哔哩哔哩、虎牙、斗鱼和抖音直播状态，支持开播推送与历史查询。
 platform=all
@@ -9,7 +9,7 @@ distributor=shenbourne
 service_port=8089
 checkport=true
 ctl_stop=true
-changelog=抖音检测改为串行（并发 1，请求间随机等待 3–6 秒），首个风控错误触发冷却，手动批量认证遇风控即熔断。自动引导访客 ttwid 并通过 Set-Cookie 滚动维护。Web 和微信小程序明确提示平台风控受限，小程序支持快捷更新平台 Cookie。继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。
+changelog=修复直播间列表开播状态列固定宽度与垂直对齐问题，适配后端跨源 JSON 登录，新增浏览器扩展，并支持小程序与浏览器扩展双端一键粘贴和导出 lmcfg:// 连接配置。继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。
 desktop_uidir=ui
 desktop_applaunchname=live-monitor.main
 disable_authorization_path=true
