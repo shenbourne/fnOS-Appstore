@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.3.0": {
+          "changelog": "Web 与微信小程序新增开播记录甘特图模式和主播五视图历史日历，后端支持时间范围重叠查询与签名代理图，固定 1.3.0 多架构镜像，并保留 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
+          "updated_at": "2026-12-20T16:28:41+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.3.0.fpk",
+              "sha256": "a48cf0ad1d4a6072ea622602cdf3ffe9df7ae0c700288445c3313a2a9213e839",
+              "size": 92936
+            }
+          }
+        },
         "1.2.3": {
           "changelog": "修复 FnDepot 原地升级时旧版向导镜像地址变量持久化残留导致继续运行旧版镜像的问题，直接锁定 1.2.2 多架构镜像，并保留 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
           "updated_at": "2026-12-20T10:57:43+08:00",

@@ -4,9 +4,11 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 ## Live-Monitor
 
-直播监控 `1.2.3` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.2.3.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.2.3.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+直播监控 `1.3.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录，并提供开播记录甘特图模式与主播五视图历史日历。通过 FnDepot 安装，或[下载 `live-monitor-1.3.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.3.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
 
-`1.2.3` 修复 FnDepot 原地升级时旧版向导变量 `wizard_image_url` 持久化残留导致继续运行旧版镜像的问题，直接锁定 `1.2.2` 多架构镜像，并保留 Docker 命名卷 `fnos-live-monitor-data` 持久化数据。
+`1.3.0` Web 和微信小程序新增开播记录甘特图模式与主播五视图历史日历，后端支持时间范围重叠查询与签名代理图，固定 `shenbourne/live-monitor:1.3.0` 多架构镜像，并继续使用 Docker 命名卷 `fnos-live-monitor-data`。
+
+`1.2.3` 修复 FnDepot 原地升级时旧版向导配置残留导致继续运行旧版镜像的问题，直接锁定 `1.2.2` 多架构镜像，并保留 Docker 命名卷 `fnos-live-monitor-data` 持久化数据。
 
 `1.2.2` 修复直播间列表开播状态列固定宽度与垂直对齐问题，适配后端跨源 JSON 登录，新增浏览器扩展，并支持小程序与浏览器扩展双端一键粘贴和导出 `lmcfg://` 连接配置。继续使用 Docker 命名卷 `fnos-live-monitor-data` 持久化数据。
 
@@ -22,9 +24,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 从使用宿主机目录保存数据的旧版本升级时，旧数据不会自动迁移到新卷；请先备份数据库和加密密钥，再将两者一并迁移到新卷。
 
-默认镜像为 Docker Hub `shenbourne/live-monitor:1.2.2`，固定多架构 OCI 索引 `sha256:bc2e90f532f71f0a3a7d0c5ff49a90dfa14de8c11074337181726be892fe1f94`，支持 Linux amd64 和 arm64。镜像对应上游标签 `v1.2.2`、提交 `3e4068459e78a1750a2cc78f56488b5a219bc50a`，[上游构建记录](https://github.com/shenbourne/Live-Monitor/actions/runs/50508471610)显示测试与镜像发布均已通过。
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.3.0`，固定多架构 OCI 索引 `sha256:da6ba1244a847980ace8e215a99fe95dc69fc70b49448df637d804b6ad7414d0`，支持 Linux amd64 和 arm64。
 
-打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.2.3.fpk`。
+打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.3.0.fpk`。
 
 ## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 
