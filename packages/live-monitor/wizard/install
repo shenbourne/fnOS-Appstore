@@ -3,15 +3,6 @@
     "stepTitle": "直播监控安装设置",
     "items": [
       {
-        "type": "text",
-        "field": "wizard_image_url",
-        "label": "Docker 镜像地址",
-        "initValue": "shenbourne/live-monitor:1.2.2@sha256:bc2e90f532f71f0a3a7d0c5ff49a90dfa14de8c11074337181726be892fe1f94",
-        "rules": [
-          { "required": true, "message": "请输入 Docker 镜像地址" }
-        ]
-      },
-      {
         "type": "password",
         "field": "wizard_access_password",
         "label": "访问密码（可选，留空免登录）"

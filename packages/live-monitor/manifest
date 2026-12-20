@@ -1,5 +1,5 @@
 appname=live-monitor
-version=1.2.2
+version=1.2.3
 display_name=直播监控
 desc=监控哔哩哔哩、虎牙、斗鱼和抖音直播状态，支持开播推送与历史查询。
 platform=all
@@ -9,7 +9,7 @@ distributor=shenbourne
 service_port=8089
 checkport=true
 ctl_stop=true
-changelog=修复直播间列表开播状态列固定宽度与垂直对齐问题，适配后端跨源 JSON 登录，新增浏览器扩展，并支持小程序与浏览器扩展双端一键粘贴和导出 lmcfg:// 连接配置。继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。
+changelog=修复 FnDepot 原地升级时旧版向导镜像地址变量持久化残留导致继续运行旧版镜像的问题。直接锁定 1.2.2 多架构镜像，并保留 Docker 命名卷 fnos-live-monitor-data 持久化数据。
 desktop_uidir=ui
 desktop_applaunchname=live-monitor.main
 disable_authorization_path=true

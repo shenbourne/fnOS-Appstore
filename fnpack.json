@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.2.3": {
+          "changelog": "修复 FnDepot 原地升级时旧版向导镜像地址变量持久化残留导致继续运行旧版镜像的问题，直接锁定 1.2.2 多架构镜像，并保留 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
+          "updated_at": "2026-12-20T10:57:43+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.2.3.fpk",
+              "sha256": "975a80acf183abc9b50dea56f4ec2d5e5b11838b270e5662fb14884c4ee1e56b",
+              "size": 92912
+            }
+          }
+        },
         "1.2.2": {
           "changelog": "修复直播间列表开播状态列固定宽度与垂直对齐问题，适配后端跨源 JSON 登录，新增浏览器扩展，并支持小程序与浏览器扩展双端一键粘贴和导出 lmcfg:// 连接配置。继续使用 Docker 命名卷 fnos-live-monitor-data 持久化数据。",
           "updated_at": "2026-12-20T00:26:26+08:00",
