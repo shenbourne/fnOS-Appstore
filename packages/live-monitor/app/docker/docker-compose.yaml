@@ -1,6 +1,6 @@
 services:
   live-monitor:
-    image: shenbourne/live-monitor:1.3.2@sha256:2c9858d02088dfdcf6ca0c952dc7967ef74856d95c783c19987a1eea72b53c30
+    image: shenbourne/live-monitor:1.3.3@sha256:26bb74176ec0eb4b054922110f33c1350adb14696317e70925eb5d3aafaddb7d
     container_name: live-monitor
     restart: unless-stopped
     ports:

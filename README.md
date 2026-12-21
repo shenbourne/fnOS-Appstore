@@ -4,7 +4,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 ## Live-Monitor
 
-直播监控 `1.3.2` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录，重排主播历史页并恢复概览页正在直播卡片。通过 FnDepot 安装，或[下载 `live-monitor-1.3.2.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.3.2.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+直播监控 `1.3.3` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.3.3.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.3.3.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+
+`1.3.3` 将历史页的开播规律改为日历热力图，默认显示全部历史，跨天直播的两个时段共用一条 24 小时轨道。概览直播卡片可直达历史页，甘特图突出午夜线并将当前时间线延伸至表头。
 
 `1.3.2` 重排 Web 与微信小程序主播历史页，恢复概览页正在直播主播卡片并显示平台、标题和已播时长，固定 `shenbourne/live-monitor:1.3.2` 多架构镜像，并继续使用 Docker 命名卷 `fnos-live-monitor-data`。
 
@@ -26,9 +28,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 从使用宿主机目录保存数据的旧版本升级时，旧数据不会自动迁移到新卷；请先备份数据库和加密密钥，再将两者一并迁移到新卷。
 
-默认镜像为 Docker Hub `shenbourne/live-monitor:1.3.2`，固定多架构 OCI 索引 `sha256:2c9858d02088dfdcf6ca0c952dc7967ef74856d95c783c19987a1eea72b53c30`，支持 Linux amd64 和 arm64。
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.3.3`，固定多架构 OCI 索引 `sha256:26bb74176ec0eb4b054922110f33c1350adb14696317e70925eb5d3aafaddb7d`，支持 Linux amd64 和 arm64。
 
-打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.3.2.fpk`。
+打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.3.3.fpk`。
 
 ## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 
