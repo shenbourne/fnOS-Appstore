@@ -4,7 +4,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 ## Live-Monitor
 
-直播监控 `1.3.3` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.3.3.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.3.3.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+直播监控 `1.4.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.4.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.4.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+
+`1.4.0` 新增 KOOK 机器人与企业微信应用消息通知渠道；通知渠道弹窗改为带图标的胶囊单选组并在编辑时锁定渠道类型；渠道列表改用启停开关；推送投递日志支持按渠道、事件、结果和主播组合筛选；Web 品牌标题统一为「直播监控」。本版继续使用应用键 `apps.live-monitor`、`appname=live-monitor`、`desktop_applaunchname=live-monitor.main` 与 Docker 命名卷 `fnos-live-monitor-data`，老用户可原地升级并保留数据。
 
 `1.3.3` 将历史页的开播规律改为日历热力图，默认显示全部历史，跨天直播的两个时段共用一条 24 小时轨道。概览直播卡片可直达历史页，甘特图突出午夜线并将当前时间线延伸至表头。
 
@@ -28,9 +30,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 从使用宿主机目录保存数据的旧版本升级时，旧数据不会自动迁移到新卷；请先备份数据库和加密密钥，再将两者一并迁移到新卷。
 
-默认镜像为 Docker Hub `shenbourne/live-monitor:1.3.3`，固定多架构 OCI 索引 `sha256:26bb74176ec0eb4b054922110f33c1350adb14696317e70925eb5d3aafaddb7d`，支持 Linux amd64 和 arm64。
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.4.0`，固定多架构 OCI 索引 `sha256:eb078034e4480be565c7c4b3d6cd39cec7e48952da97b4e78f9aab885684fa88`，支持 Linux amd64 和 arm64。
 
-打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.3.3.fpk`。
+打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.4.0.fpk`。
 
 ## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 
