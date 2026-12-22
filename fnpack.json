@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.4.1": {
+          "changelog": "修复飞牛桌面入口默认以独立应用窗口打开（type: iframe）；发布包统一使用平台已注册身份 live-monitor，通过 fnpack 开发者证书真实签名，继续使用 fnos-live-monitor-data 数据卷兼容原地升级；完整包含 1.4.0 的 KOOK、企业微信应用消息通知渠道、通知渠道 UI 与投递日志筛选、Web 品牌标题直播监控等更新。",
+          "updated_at": "2026-12-23T02:18:00+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.4.1.fpk",
+              "sha256": "ee9de5becf96062fd470f8fa5d56f6ba1a11f05539f3d166c799eb15e89db7ad",
+              "size": 95952
+            }
+          }
+        },
         "1.4.0": {
           "changelog": "新增 KOOK 机器人与企业微信应用消息通知渠道，通知渠道弹窗支持带图标胶囊选择、编辑时锁定渠道类型，列表改用启停开关，推送投递日志支持按渠道/事件/结果/主播组合筛选，Web 品牌标题统一为直播监控；保持原应用身份与数据卷兼容升级。",
           "updated_at": "2026-12-23T00:47:00+08:00",

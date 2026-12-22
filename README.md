@@ -4,7 +4,9 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 ## Live-Monitor
 
-直播监控 `1.4.0` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.4.0.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.4.0.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+直播监控 `1.4.1` 支持查看哔哩哔哩、虎牙、斗鱼和抖音的直播状态、接收开播推送和查询历史记录。通过 FnDepot 安装，或[下载 `live-monitor-1.4.1.fpk`](https://raw.githubusercontent.com/shenbourne/fnOS-Appstore/main/packages/live-monitor-1.4.1.fpk)后在飞牛应用中心手动安装。需启用 Docker，并预留宿主机 `8089` 端口。
+
+`1.4.1` 将飞牛桌面入口改为官方 `type: "iframe"` 配置，点击「直播监控」默认在 fnOS 独立应用窗口打开，而不是在浏览器新标签页打开。本版发布包统一使用平台已注册的应用身份 `live-monitor`（`appname=live-monitor`、`desktop_applaunchname=live-monitor.main`），使用支持签名的 fnpack 1.3.4+ 与本机开发者证书进行真实签名，并继续使用 Docker 命名卷 `fnos-live-monitor-data`，老用户可原地升级并保留数据。
 
 `1.4.0` 新增 KOOK 机器人与企业微信应用消息通知渠道；通知渠道弹窗改为带图标的胶囊单选组并在编辑时锁定渠道类型；渠道列表改用启停开关；推送投递日志支持按渠道、事件、结果和主播组合筛选；Web 品牌标题统一为「直播监控」。本版继续使用应用键 `apps.live-monitor`、`appname=live-monitor`、`desktop_applaunchname=live-monitor.main` 与 Docker 命名卷 `fnos-live-monitor-data`，老用户可原地升级并保留数据。
 
@@ -26,13 +28,13 @@ FnDepot 应用源使用 [`fnpack.json`](https://raw.githubusercontent.com/shenbo
 
 `1.1.0` 启用方案 A「信号播放核」品牌标志和透明圆角图标，支持统一设置检测间隔和超时，显示下播时间，点击上次检测时间可手动刷新，并修复 Docker 多架构构建。
 
-安装向导可填写访问密码（可选）。启动后从飞牛桌面打开「直播监控」，或访问 `http://飞牛IP:8089`。容器监听 `8080`，SQLite 数据库和加密密钥持久化在 Docker 命名卷 `fnos-live-monitor-data`，升级前请备份该卷。
+安装向导可填写访问密码（可选）。启动后从飞牛桌面点击「直播监控」会在 fnOS 独立应用窗口内打开，也可访问 `http://飞牛IP:8089`。容器监听 `8080`，SQLite 数据库和加密密钥持久化在 Docker 命名卷 `fnos-live-monitor-data`，升级前请备份该卷。
 
 从使用宿主机目录保存数据的旧版本升级时，旧数据不会自动迁移到新卷；请先备份数据库和加密密钥，再将两者一并迁移到新卷。
 
-默认镜像为 Docker Hub `shenbourne/live-monitor:1.4.0`，固定多架构 OCI 索引 `sha256:eb078034e4480be565c7c4b3d6cd39cec7e48952da97b4e78f9aab885684fa88`，支持 Linux amd64 和 arm64。
+默认镜像为 Docker Hub `shenbourne/live-monitor:1.4.1`，固定多架构 OCI 索引 `sha256:b502bf12dc25235992ae5d7f5498e3c8998ab97543e772ea3be25a7bbda07033`，支持 Linux amd64（`sha256:e6546c5aa55f7ebf8890b4ac94bdaffb978c9bfa3c2d14b3db6f49d8aa1d80a0`）和 arm64（`sha256:4095b515635d1e634a19f155e1076c23d7c826526ffbf15b482c27386238e2a1`）。
 
-打包模板位于 `packages/live-monitor/`。在仓库根目录执行 `fnpack.exe build -d packages/live-monitor` 和 `python scripts/fix-perms.py live-monitor.fpk`。若 Windows 工具生成带 CRLF 的包内 `manifest`，将该归档条目的行尾统一为 LF，再将产物保存为 `packages/live-monitor-1.4.0.fpk`。
+打包模板位于 `packages/live-monitor/`。需使用支持签名的 fnpack 1.3.4 或更高版本，并提前通过 fnpack 导入本机开发者证书；在仓库根目录执行 `fnpack build -d packages/live-monitor` 进行真实签名（禁止使用 `--nosign`）。Linux 版 fnpack 会直接生成 LF 的 `manifest` 与 `0755` 的 `cmd/` 脚本；若在其他平台打包，需先确认包内 `manifest` 为 LF、脚本权限正确且 `META-INF` 签名完整，再将产物保存为 `packages/live-monitor-1.4.1.fpk`。`scripts/fix-perms.py <fpk>` 仅补齐外层 `cmd/` 脚本权限，不改写 `manifest`、`app.tgz`、`checksums.json` 或签名文件。
 
 ## PostgreSQL + pgAdmin 飞牛 fnOS 应用包
 

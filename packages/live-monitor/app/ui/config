@@ -3,7 +3,7 @@
     "live-monitor.main": {
       "title": "直播监控",
       "icon": "images/icon_{0}.png",
-      "type": "url",
+      "type": "iframe",
       "protocol": "http",
       "port": "8089",
       "url": "/",

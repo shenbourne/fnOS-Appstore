@@ -1,8 +1,8 @@
 appname=live-monitor
-version=1.4.0
+version=1.4.1
 display_name=直播监控
 desc=监控哔哩哔哩、虎牙、斗鱼和抖音直播状态，支持开播推送与历史查询。
-changelog=新增 KOOK 机器人与企业微信应用消息通知渠道，通知渠道弹窗支持带图标胶囊选择和编辑时锁定类型，渠道列表改用启停开关，推送投递日志支持渠道/事件/结果/主播组合筛选，Web 品牌标题统一为直播监控。
+changelog=修复 fnOS 桌面入口默认以独立应用窗口打开；发布包统一使用已注册应用身份 live-monitor 并通过开发者证书签名，继续兼容 fnos-live-monitor-data 数据卷；同时包含 1.4.0 的 KOOK、企业微信应用消息通知渠道与通知渠道/投递日志更新。
 platform=all
 source=thirdparty
 maintainer=shenbourne
