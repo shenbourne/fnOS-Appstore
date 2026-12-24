@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.5.0": {
+          "changelog": "fnOS 复用 Docker 内置 bridge 网络；七类通知渠道默认升级为卡片或富媒体样式，支持切回纯文本与安全封面重试缓存；修复 KOOK 错误脱敏、api_base_url 清空和纯数字 channel_id 校验；通知时间本地化、时长改为友好中文；重构 README 并提供双主题预览图。",
+          "updated_at": "2026-12-24T18:38:34+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.5.0.fpk",
+              "sha256": "d7e173f23679e5b8b6084c136620b1cea113906e79f76f17bbc9434970e35512",
+              "size": 95887
+            }
+          }
+        },
         "1.4.1": {
           "changelog": "修复飞牛桌面入口默认以独立应用窗口打开（type: iframe）；发布包统一使用平台已注册身份 live-monitor，通过 fnpack 开发者证书真实签名，继续使用 fnos-live-monitor-data 数据卷兼容原地升级；完整包含 1.4.0 的 KOOK、企业微信应用消息通知渠道、通知渠道 UI 与投递日志筛选、Web 品牌标题直播监控等更新。",
           "updated_at": "2026-12-23T02:18:00+08:00",
