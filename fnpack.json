@@ -144,6 +144,17 @@
       "is_docker": true,
       "service_port": "8089",
       "releases": {
+        "1.5.1": {
+          "changelog": "Web 看板顶栏、概览页、异常提醒与八类通知渠道弹窗接入官网图文配置文档直链；优化浏览器扩展同步后全量检测超时的容错提示，不再误报同步失败；官网文档站上线并支持 GitHub Release 自动附带扩展独立包。",
+          "updated_at": "2026-12-26T00:58:00+08:00",
+          "packages": {
+            "all": {
+              "download_url": "packages/live-monitor-1.5.1.fpk",
+              "sha256": "26ec0277274f25c8c3d50d95b9748ff7876867fcae3f88960838b26a07bde1b0",
+              "size": 96016
+            }
+          }
+        },
         "1.5.0": {
           "changelog": "fnOS 复用 Docker 内置 bridge 网络；七类通知渠道默认升级为卡片或富媒体样式，支持切回纯文本与安全封面重试缓存；修复 KOOK 错误脱敏、api_base_url 清空和纯数字 channel_id 校验；通知时间本地化、时长改为友好中文；重构 README 并提供双主题预览图。",
           "updated_at": "2026-12-24T18:38:34+08:00",
